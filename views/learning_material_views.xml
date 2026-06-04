@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_logic_learning_material_form" model="ir.ui.view">
+        <field name="name">logic.learning.material.form</field>
+        <field name="model">logic.learning.material</field>
+        <field name="arch" type="xml">
+            <form string="Learning Material">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="active"/>
+                            <field name="image" widget="image" class="oe_avatar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Content">
+                            <field name="content" widget="html" options="{'collaborative': true, 'resizable': false}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_logic_learning_material_tree" model="ir.ui.view">
+        <field name="name">logic.learning.material.tree</field>
+        <field name="model">logic.learning.material</field>
+        <field name="arch" type="xml">
+            <tree string="Learning Materials">
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_logic_learning_material" model="ir.actions.act_window">
+        <field name="name">Learning Materials</field>
+        <field name="res_model">logic.learning.material</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new learning material
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_lpms_learning_material"
+              name="Learning Materials"
+              parent="menu_lpms_root"
+              action="action_logic_learning_material"
+              sequence="30"/>
+</odoo>

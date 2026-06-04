@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_lpms_access_application_form" model="ir.ui.view">
+        <field name="name">lpms.access.application.form</field>
+        <field name="model">lpms.access.application</field>
+        <field name="arch" type="xml">
+            <form string="LPMS Application">
+                <header>
+                    <!--                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" -->
+                    <!--                            invisible="state in ('approved', 'rejected') or eligibility_status != 'eligible'"/>-->
+
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight"
+                            invisible="state in ('approved', 'rejected') "/>
+                    <button name="action_approve_cv" string="Approve CV" type="object" class="btn-success"
+                            invisible="cv_status != 'submitted'"/>
+                    <button name="action_reject_cv" string="Reject CV" type="object" class="btn-danger"
+                            invisible="cv_status != 'submitted'"/>
+
+                    <!-- Job Access Buttons (Renamed as requested) -->
+                    <button name="action_allow_job_access" string="Unlock Job Openings" type="object"
+                            class="oe_highlight"
+                            invisible="job_access_allowed"/>
+                    <button name="action_revoke_job_access" string="Lock Job Openings" type="object"
+                            invisible="not job_access_allowed"/>
+
+                    <!-- Video Access Buttons -->
+                    <button name="action_allow_video_access" string="Unlock Videos" type="object" class="oe_highlight"
+                            invisible="video_access_allowed"/>
+                    <button name="action_revoke_video_access" string="Lock Videos" type="object"
+                            invisible="not video_access_allowed"/>
+
+                    <!-- Learning Material Access Buttons -->
+                    <button name="action_allow_learning_material_access" string="Unlock Learning Materials"
+                            type="object" class="oe_highlight"
+                            invisible="learning_material_access_allowed"/>
+                    <button name="action_revoke_learning_material_access" string="Lock Learning Materials" type="object"
+                            invisible="not learning_material_access_allowed"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="applied,verified,approved,rejected"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Job Access Unlocked" bg_color="bg-success"
+                            invisible="not job_access_allowed"/>
+                    <widget name="web_ribbon" title="Videos Unlocked" bg_color="bg-info"
+                            invisible="not video_access_allowed"/>
+                    <widget name="web_ribbon" title="Materials Unlocked" bg_color="bg-primary"
+                            invisible="not learning_material_access_allowed"/>
+                    <field name="student_photo" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'student_photo'}"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="state == 'approved'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="phone_number" readonly="state == 'approved'"/>
+                            <field name="email" readonly="state == 'approved'"/>
+                            <field name="logic_branch" readonly="state == 'approved'"/>
+                            <field name="year_of_pass"/>
+
+                            <field name="proof_document"
+                                   widget="binary"
+                                   filename="proof_document_name"
+                                   invisible="year_of_pass != '2023'"
+                                   string="Proof Document (Bill / ID Card)"/>
+                            <field name="proof_document_name"
+                                   invisible="year_of_pass != '2023'"/>
+                            <field name="course_id" options="{'no_create': True, 'no_open': True}"
+                                   readonly="state == 'approved'"/>
+                            <field name="result_id" readonly="state == 'approved'"/>
+                            <field name="year_course_studied" readonly="state == 'approved'"/>
+
+                        </group>
+                        <group>
+                            <field name="parent_name" readonly="state == 'approved'"/>
+                            <field name="parent_phone_number" readonly="state == 'approved'"/>
+                            <field name="place" readonly="state == 'approved'"/>
+                            <field name="job_access_allowed" string="Jobs Unlocked" readonly="1"/>
+                            <field name="video_access_allowed" string="Videos Unlocked" readonly="1"/>
+                            <field name="learning_material_access_allowed" string="Materials Unlocked" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Placement Details">
+                            <group>
+                                <group string="Resume / CV">
+                                    <field name="cv_status" widget="badge" decoration-warning="cv_status == 'submitted'"
+                                           decoration-success="cv_status == 'approved'"/>
+                                    <field name="student_resume" filename="student_resume_name" widget="binary"/>
+                                    <field name="student_resume_name" invisible="1"/>
+                                </group>
+                                <group string="Mock Interview">
+                                    <field name="interview_status" widget="badge"
+                                           decoration-warning="interview_status == 'pending'"
+                                           decoration-success="interview_status == 'scheduled'"
+                                           decoration-info="interview_status == 'reschedule_suggested'"/>
+                                    <field name="mock_interview_date" readonly="interview_status == 'scheduled'"/>
+                                    <field name="suggested_interview_date"/>
+                                    <field name="interview_link" widget="url"/>
+                                    <button name="action_confirm_interview" string="Confirm Date" type="object"
+                                            class="btn-success btn-sm"
+                                            invisible="not mock_interview_date or interview_status == 'scheduled'"/>
+                                    <button name="action_suggest_date" string="Suggest New Date" type="object"
+                                            class="btn-info btn-sm"
+                                            invisible="not mock_interview_date or interview_status == 'scheduled'"/>
+                                    <field name="mock_interview_remarks"/>
+                                </group>
+                                <group string="Placement Test">
+                                    <field name="placement_test_link"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Skills">
+                            <field name="skill_ids">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="skill_level"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group string="Verification Status">
+                        <field name="eligibility_status"
+                               decoration-success="eligibility_status == 'eligible'"
+                               decoration-danger="eligibility_status == 'not_eligible'"
+                               widget="badge"/>
+                        <field name="approval_remark"
+                               string="Approval Remark"
+                               invisible="eligibility_status == 'eligible'"
+                               readonly="state == 'approved'"
+                               placeholder="Required if approving an ineligible applicant..."/>
+                        <field name="student_id" readonly="1" invisible="not student_id"/>
+                        <field name="user_id" readonly="1" invisible="not user_id"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_lpms_access_application_tree" model="ir.ui.view">
+        <field name="name">lpms.access.application.tree</field>
+        <field name="model">lpms.access.application</field>
+        <field name="arch" type="xml">
+            <tree string="LPMS Applications" decoration-success="eligibility_status == 'eligible'"
+                  decoration-danger="eligibility_status == 'not_eligible'">
+                <field name="name"/>
+                <field name="phone_number"/>
+                <field name="logic_branch"/>
+                <field name="job_access_allowed" string="Jobs Unlocked" widget="boolean_toggle"/>
+                <field name="video_access_allowed" string="Videos Unlocked" widget="boolean_toggle"/>
+                <field name="eligibility_status" widget="badge" decoration-success="eligibility_status == 'eligible'"
+                       decoration-danger="eligibility_status == 'not_eligible'"/>
+                <field name="state" widget="badge" decoration-info="state == 'applied'"
+                       decoration-success="state == 'approved'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_lpms_access_application_search" model="ir.ui.view">
+        <field name="name">lpms.access.application.search</field>
+        <field name="model">lpms.access.application</field>
+        <field name="arch" type="xml">
+            <search string="Search Applications">
+                <field name="name"/>
+                <field name="phone_number"/>
+                <field name="email"/>
+                <filter string="Jobs Unlocked" name="job_access_allowed" domain="[('job_access_allowed', '=', True)]"/>
+                <filter string="Videos Unlocked" name="video_access_allowed"
+                        domain="[('video_access_allowed', '=', True)]"/>
+                <filter string="Materials Unlocked" name="learning_material_access_allowed"
+                        domain="[('learning_material_access_allowed', '=', True)]"/>
+                <filter string="Eligible" name="eligible" domain="[('eligibility_status', '=', 'eligible')]"/>
+                <filter string="Not Eligible" name="not_eligible"
+                        domain="[('eligibility_status', '=', 'not_eligible')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_status" context="{'group_by': 'state'}"/>
+                    <filter string="Branch" name="group_branch" context="{'group_by': 'logic_branch'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Server Actions for Bulk Access Control -->
+    <record id="action_server_lpms_allow_job_access" model="ir.actions.server">
+        <field name="name">Unlock Job Openings</field>
+        <field name="model_id" ref="model_lpms_access_application"/>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="state">code</field>
+        <field name="code">records.action_allow_job_access()</field>
+    </record>
+
+    <record id="action_server_lpms_revoke_job_access" model="ir.actions.server">
+        <field name="name">Lock Job Openings</field>
+        <field name="model_id" ref="model_lpms_access_application"/>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="state">code</field>
+        <field name="code">records.action_revoke_job_access()</field>
+    </record>
+
+    <record id="action_server_lpms_allow_video_access" model="ir.actions.server">
+        <field name="name">Unlock Videos</field>
+        <field name="model_id" ref="model_lpms_access_application"/>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="state">code</field>
+        <field name="code">records.action_allow_video_access()</field>
+    </record>
+
+    <record id="action_server_lpms_revoke_video_access" model="ir.actions.server">
+        <field name="name">Lock Videos</field>
+        <field name="model_id" ref="model_lpms_access_application"/>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="state">code</field>
+        <field name="code">records.action_revoke_video_access()</field>
+    </record>
+
+    <record id="action_server_lpms_allow_learning_material_access" model="ir.actions.server">
+        <field name="name">Unlock Learning Materials</field>
+        <field name="model_id" ref="model_lpms_access_application"/>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="state">code</field>
+        <field name="code">records.action_allow_learning_material_access()</field>
+    </record>
+
+    <record id="action_server_lpms_revoke_learning_material_access" model="ir.actions.server">
+        <field name="name">Lock Learning Materials</field>
+        <field name="model_id" ref="model_lpms_access_application"/>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="state">code</field>
+        <field name="code">records.action_revoke_learning_material_access()</field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_lpms_access_application" model="ir.actions.act_window">
+        <field name="name">LPMS Applications</field>
+        <field name="res_model">lpms.access.application</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_lpms_access_application_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No applications found.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_lpms_root" name="LPMS" sequence="10" web_icon="logic_lpms,static/description/icon.png"
+              groups="logic_lpms.group_lpms_admin,logic_lpms.group_lpms_teacher"/>
+    <menuitem id="menu_lpms_application" name="Applications" parent="menu_lpms_root"
+              action="action_lpms_access_application" sequence="10"/>
+
+</odoo>

@@ -1,0 +1,2035 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==========================================
+         LPMS APPLICATION FORM
+    =========================================== -->
+    <template id="lpms_application_form" name="LPMS Application Form">
+        <t t-call="website.layout">
+            <style>
+                .lpms-form-wrapper {
+                    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #f0fdf4 100%);
+                    min-height: 100vh;
+                    padding: 60px 0;
+                }
+                .lpms-form-card {
+                    background: #ffffff;
+                    border-radius: 20px;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.08), 0 4px 20px rgba(0,0,0,0.04);
+                    overflow: hidden;
+                    border: none;
+                }
+                .lpms-form-header {
+                    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+                    padding: 40px 48px;
+                    position: relative;
+                    overflow: hidden;
+                }
+                .lpms-form-header::before {
+                    content: '';
+                    position: absolute;
+                    top: -40px; right: -40px;
+                    width: 180px; height: 180px;
+                    background: rgba(255,255,255,0.07);
+                    border-radius: 50%;
+                }
+                .lpms-form-header::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -60px; left: 30px;
+                    width: 120px; height: 120px;
+                    background: rgba(255,255,255,0.05);
+                    border-radius: 50%;
+                }
+                .lpms-form-header h3 {
+                    font-size: 1.8rem;
+                    font-weight: 700;
+                    letter-spacing: -0.02em;
+                    margin: 0;
+                    position: relative;
+                    z-index: 1;
+                }
+                .lpms-form-header p {
+                    color: rgba(255,255,255,0.8);
+                    margin: 6px 0 0;
+                    font-size: 0.95rem;
+                    position: relative;
+                    z-index: 1;
+                }
+                .lpms-form-body {
+                    padding: 40px 48px;
+                }
+                .lpms-section-title {
+                    font-size: 0.7rem;
+                    font-weight: 700;
+                    letter-spacing: 0.12em;
+                    text-transform: uppercase;
+                    color: #16a34a;
+                    margin: 32px 0 16px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+                .lpms-section-title::after {
+                    content: '';
+                    flex: 1;
+                    height: 1px;
+                    background: #e2e8f0;
+                }
+                .lpms-section-title:first-of-type { margin-top: 0; }
+                .form-label {
+                    font-size: 0.82rem;
+                    font-weight: 600;
+                    color: #374151;
+                    margin-bottom: 6px;
+                }
+                .form-control, .form-select {
+                    border: 1.5px solid #e5e7eb;
+                    border-radius: 10px;
+                    padding: 10px 14px;
+                    font-size: 0.9rem;
+                    color: #111827;
+                    transition: all 0.2s ease;
+                    background-color: #fafafa;
+                }
+                .form-control:focus, .form-select:focus {
+                    border-color: #16a34a;
+                    box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+                    background-color: #fff;
+                    outline: none;
+                }
+                .form-control::placeholder {
+                    color: #9ca3af;
+                    font-size: 0.85rem;
+                }
+                .form-text {
+                    font-size: 0.78rem;
+                    color: #6b7280;
+                    margin-top: 5px;
+                }
+                .proof-section {
+                    background: #fffbeb;
+                    border: 1.5px dashed #fcd34d;
+                    border-radius: 12px;
+                    padding: 20px;
+                    margin-bottom: 20px;
+                    display: none;
+                    animation: fadeSlideIn 0.3s ease;
+                }
+                @keyframes fadeSlideIn {
+                    from { opacity: 0; transform: translateY(-8px); }
+                    to   { opacity: 1; transform: translateY(0); }
+                }
+                .proof-section .proof-icon {
+                    width: 36px; height: 36px;
+                    background: #fef3c7;
+                    border-radius: 8px;
+                    display: flex; align-items: center; justify-content: center;
+                    margin-bottom: 10px;
+                }
+                .proof-section label { font-weight: 600; color: #92400e; }
+                .btn-lpms-submit {
+                    background: linear-gradient(135deg, #16a34a, #15803d);
+                    border: none;
+                    border-radius: 12px;
+                    color: #fff;
+                    font-weight: 700;
+                    font-size: 1rem;
+                    padding: 14px 32px;
+                    width: 100%;
+                    letter-spacing: 0.01em;
+                    transition: all 0.25s ease;
+                    box-shadow: 0 4px 16px rgba(22,163,74,0.3);
+                    margin-top: 8px;
+                }
+                .btn-lpms-submit:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 24px rgba(22,163,74,0.4);
+                    color: #fff;
+                }
+                .btn-lpms-submit:active { transform: translateY(0); }
+                .required-star { color: #ef4444; margin-left: 2px; }
+                .photo-upload-wrapper {
+                    position: relative;
+                    border: 2px dashed #d1d5db;
+                    border-radius: 10px;
+                    background: #fafafa;
+                    transition: border-color 0.2s;
+                    overflow: hidden;
+                }
+                .photo-upload-wrapper:hover { border-color: #16a34a; }
+                .photo-upload-wrapper input[type="file"] {
+                    opacity: 0;
+                    position: absolute;
+                    inset: 0;
+                    cursor: pointer;
+                    z-index: 2;
+                }
+                .photo-upload-inner {
+                    padding: 18px;
+                    text-align: center;
+                    pointer-events: none;
+                }
+                .photo-upload-inner i { font-size: 1.4rem; color: #9ca3af; }
+                .photo-upload-inner p { margin: 4px 0 0; font-size: 0.78rem; color: #6b7280; }
+                @media (max-width: 576px) {
+                    .lpms-form-header, .lpms-form-body { padding: 28px 24px; }
+                }
+            </style>
+
+            <div class="lpms-form-wrapper">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8 col-xl-7">
+                            <div class="lpms-form-card">
+
+                                <!-- Header -->
+                                <div class="lpms-form-header">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="width:48px;height:48px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa fa-graduation-cap" style="font-size:1.4rem;color:#fff;"></i>
+                                        </div>
+                                        <div>
+                                            <h3>LPMS Access Application</h3>
+                                            <p>Logic Placement Management System — Student Portal</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Form Body -->
+                                <div class="lpms-form-body">
+                                    <form action="/lpms/apply" method="post" enctype="multipart/form-data" id="lpmsApplicationForm" novalidate="novalidate">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <!-- SECTION: Student Details -->
+                                        <div class="lpms-section-title">
+                                            <i class="fa fa-user-circle-o"></i> Student Details
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Full Name <span class="required-star">*</span></label>
+                                                <input type="text" class="form-control" name="name"
+                                                       placeholder="Enter your full name" required="required"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Student Photo <span class="required-star">*</span></label>
+                                                <div class="photo-upload-wrapper">
+                                                    <input type="file" name="student_photo" required="required"
+                                                           accept="image/*" id="photoInput"/>
+                                                    <div class="photo-upload-inner" id="photoLabel">
+                                                        <i class="fa fa-camera"></i>
+                                                        <p>Click to upload photo</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Phone Number <span class="required-star">*</span></label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text" style="border-radius:10px 0 0 10px;border:1.5px solid #e5e7eb;background:#f3f4f6;color:#6b7280;font-size:0.85rem;">+91</span>
+                                                    <input type="tel" class="form-control" name="phone_number"
+                                                           placeholder="Registered mobile number" required="required"
+                                                           maxlength="10"
+                                                           style="border-radius:0 10px 10px 0;border-left:none;"/>
+                                                </div>
+                                                <div class="form-text">Enter the number registered at the Logic office</div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Email ID <span class="required-star">*</span></label>
+                                                <input type="email" class="form-control" name="email"
+                                                       placeholder="your@email.com" required="required"/>
+                                                <div class="form-text">This will be your login email</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Parent / Guardian Name</label>
+                                                <input type="text" class="form-control" name="parent_name"
+                                                       placeholder="Parent or guardian name"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Parent Phone Number</label>
+                                                <input type="tel" class="form-control" name="parent_phone_number"
+                                                       placeholder="Parent contact number"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Place / City</label>
+                                            <input type="text" class="form-control" name="place"
+                                                   placeholder="Your current city or town"/>
+                                        </div>
+
+                                        <!-- SECTION: Course Details -->
+                                        <div class="lpms-section-title">
+                                            <i class="fa fa-book"></i> Course Details
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Course <span class="required-star">*</span></label>
+                                                <select class="form-select" name="course_id" required="required">
+                                                    <option value="">— Select Course —</option>
+                                                    <t t-foreach="courses" t-as="course">
+                                                        <option t-att-value="course.id">
+                                                            <t t-esc="course.name"/>
+                                                        </option>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Year of Pass <span class="required-star">*</span></label>
+                                                <select class="form-select" name="year_of_pass" id="yearOfPass" required="required">
+                                                    <option value="">— Select Year —</option>
+                                                    <option value="2023">2023</option>
+                                                    <option value="2024">2024</option>
+                                                    <option value="2025">2025</option>
+                                                    <option value="2026">2026</option>
+                                                    <option value="2027">2027</option>
+                                                    <option value="2028">2028</option>
+                                                    <option value="2029">2029</option>
+                                                    <option value="2030">2030</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <!-- Proof Document — shown only for 2023 -->
+                                        <div class="proof-section" id="proofDocumentSection">
+                                            <div class="proof-icon">
+                                                <i class="fa fa-file-text-o" style="color:#92400e;font-size:1rem;"></i>
+                                            </div>
+                                            <label class="form-label" style="color:#92400e;">
+                                                Proof Document (Logic Bill / ID Card)
+                                                <span class="required-star">*</span>
+                                            </label>
+                                            <input type="file" class="form-control mt-2" name="proof_document"
+                                                   id="proofDocument"
+                                                   accept=".pdf,.jpg,.jpeg,.png"/>
+                                            <div class="form-text" style="color:#a16207;">
+                                                <i class="fa fa-info-circle me-1"></i>
+                                                Since you passed in 2023, please upload your Logic fee bill or ID card as proof of enrollment.
+                                                Accepted formats: PDF, JPG, PNG.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Logic Branch Studied <span class="required-star">*</span></label>
+                                            <select class="form-select" name="logic_branch" required="required">
+                                                <option value="">— Select Branch —</option>
+                                                <option value="kochi">Kochi</option>
+                                                <option value="kottayam">Kottayam</option>
+                                                <option value="trivandrum">Trivandrum (TVM)</option>
+                                                <option value="malappuram">Malappuram</option>
+                                                <option value="kozhikode">Kozhikode</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Terms Notice -->
+                                        <div style="background:#f0fdf4;border-radius:10px;padding:14px 16px;margin-top:8px;margin-bottom:8px;border:1px solid #bbf7d0;">
+                                            <p style="margin:0;font-size:0.8rem;color:#166534;">
+                                                <i class="fa fa-shield me-2"></i>
+                                                By submitting this form, you confirm that all information provided is accurate.
+                                                Your data is used solely for placement assistance purposes.
+                                            </p>
+                                        </div>
+
+                                        <!-- Submit Button -->
+                                        <button type="submit" class="btn-lpms-submit mt-3">
+                                            <i class="fa fa-paper-plane me-2"></i> Submit Application
+                                        </button>
+
+                                        <script type="text/javascript">
+                                        //<![CDATA[
+                                            document.getElementById('photoInput').addEventListener('change', function () {
+                                                var label = document.getElementById('photoLabel');
+                                                if (this.files && this.files[0]) {
+                                                    label.innerHTML =
+                                                        '<i class="fa fa-check-circle" style="color:#16a34a"></i>' +
+                                                        '<p style="color:#16a34a;font-weight:600;margin:4px 0 0;">' +
+                                                        this.files[0].name + '</p>';
+                                                }
+                                            });
+
+                                            document.getElementById('yearOfPass').addEventListener('change', function () {
+                                                var section   = document.getElementById('proofDocumentSection');
+                                                var fileInput = document.getElementById('proofDocument');
+                                                if (this.value === '2023') {
+                                                    section.style.display = 'block';
+                                                    fileInput.required = true;
+                                                } else {
+                                                    section.style.display = 'none';
+                                                    fileInput.required = false;
+                                                    fileInput.value = '';
+                                                }
+                                            });
+                                        //]]>
+                                        </script>
+
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         THANK YOU PAGE
+    =========================================== -->
+    <template id="lpms_application_thank_you" name="Application Submitted">
+        <t t-call="website.layout">
+            <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);min-height:100vh;display:flex;align-items:center;padding:60px 0;">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-md-6 col-lg-5">
+                            <div style="background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.08);padding:52px 44px;text-align:center;">
+                                <div style="width:80px;height:80px;background:linear-gradient(135deg,#16a34a,#15803d);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+                                    <i class="fa fa-check" style="color:#fff;font-size:2rem;"></i>
+                                </div>
+                                <h2 style="font-weight:800;color:#111827;font-size:1.6rem;margin-bottom:12px;">Application Submitted!</h2>
+                                <p style="color:#6b7280;line-height:1.7;margin-bottom:32px;">
+                                    Thank you for applying for LPMS access. Your application is under review.<br/>
+                                    You will receive an email with your login credentials once approved by the placement team.
+                                </p>
+                                <div style="background:#f0fdf4;border-radius:12px;padding:16px;margin-bottom:28px;text-align:left;">
+                                    <p style="margin:0;font-size:0.82rem;color:#166534;font-weight:600;">
+                                        <i class="fa fa-info-circle me-2"></i> What happens next?
+                                    </p>
+                                    <ul style="margin:8px 0 0;padding-left:20px;font-size:0.82rem;color:#15803d;">
+                                        <li>Our team verifies your eligibility</li>
+                                        <li>Login credentials are sent to your email</li>
+                                        <li>Access your personalized dashboard</li>
+                                    </ul>
+                                </div>
+                                <a href="/" style="display:inline-block;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:10px;padding:12px 28px;font-weight:700;text-decoration:none;font-size:0.9rem;">
+                                    <i class="fa fa-home me-2"></i> Back to Home
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         EMPLOYER REGISTRATION FORM
+    =========================================== -->
+    <template id="lpms_employer_registration_form" name="Employer Registration">
+        <t t-call="website.layout">
+            <style>
+                .emp-form-wrapper { background:linear-gradient(135deg,#eff6ff,#dbeafe,#eff6ff); min-height:100vh; padding:60px 0; }
+                .emp-form-card { background:#fff; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.08); overflow:hidden; }
+                .emp-form-header { background:linear-gradient(135deg,#1d4ed8,#1e40af); padding:36px 44px; position:relative; overflow:hidden; }
+                .emp-form-header::before { content:''; position:absolute; top:-30px;right:-30px; width:140px;height:140px; background:rgba(255,255,255,0.06); border-radius:50%; }
+                .emp-form-header h3 { font-size:1.6rem; font-weight:700; letter-spacing:-0.02em; margin:0; color:#fff; position:relative; z-index:1; }
+                .emp-form-header p { color:rgba(255,255,255,0.75); margin:5px 0 0; font-size:0.9rem; position:relative; z-index:1; }
+                .emp-form-body { padding:36px 44px; }
+                .emp-section-title { font-size:0.7rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#1d4ed8; margin:28px 0 14px; display:flex; align-items:center; gap:10px; }
+                .emp-section-title::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+                .emp-section-title:first-of-type { margin-top:0; }
+                .emp-form-body .form-control, .emp-form-body .form-select { border:1.5px solid #e5e7eb; border-radius:10px; padding:10px 14px; font-size:0.88rem; transition:all 0.2s; background:#fafafa; }
+                .emp-form-body .form-control:focus, .emp-form-body .form-select:focus { border-color:#1d4ed8; box-shadow:0 0 0 3px rgba(29,78,216,0.1); background:#fff; }
+                .btn-emp-submit { background:linear-gradient(135deg,#1d4ed8,#1e40af); border:none; border-radius:12px; color:#fff; font-weight:700; padding:14px; width:100%; font-size:0.95rem; transition:all 0.25s; box-shadow:0 4px 16px rgba(29,78,216,0.3); }
+                .btn-emp-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(29,78,216,0.4); color:#fff; }
+                @media(max-width:576px){ .emp-form-header,.emp-form-body{ padding:24px 20px; } }
+            </style>
+
+            <div class="emp-form-wrapper">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-7 col-xl-6">
+                            <div class="emp-form-card">
+                                <div class="emp-form-header">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div style="width:44px;height:44px;background:rgba(255,255,255,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa fa-building" style="color:#fff;font-size:1.2rem;"></i>
+                                        </div>
+                                        <div>
+                                            <h3>Employer Registration</h3>
+                                            <p>Register to access and hire top Logic graduates</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="emp-form-body">
+                                    <form action="/lpms/employer/register" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <div class="emp-section-title"><i class="fa fa-user-tie"></i> Contact Person</div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Contact Person Name <span style="color:#ef4444;">*</span>
+                                            </label>
+                                            <input type="text" class="form-control" name="name"
+                                                   placeholder="Full name of contact person" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Phone Number <span style="color:#ef4444;">*</span>
+                                            </label>
+                                            <input type="tel" class="form-control" name="phone_number"
+                                                   placeholder="Contact phone number" required="required"/>
+                                        </div>
+
+                                        <div class="emp-section-title"><i class="fa fa-briefcase"></i> Company Details</div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Company Name <span style="color:#ef4444;">*</span>
+                                            </label>
+                                            <input type="text" class="form-control" name="company_name"
+                                                   placeholder="Registered company name" required="required"/>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Company Email <span style="color:#ef4444;">*</span>
+                                            </label>
+                                            <input type="email" class="form-control" name="company_email"
+                                                   placeholder="official@company.com" required="required"/>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Place / Location
+                                            </label>
+                                            <input type="text" class="form-control" name="place"
+                                                   placeholder="City or district"/>
+                                        </div>
+
+                                        <button type="submit" class="btn-emp-submit">
+                                            <i class="fa fa-check-circle me-2"></i> Submit Registration
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         EMPLOYER THANK YOU
+    =========================================== -->
+    <template id="lpms_employer_thank_you" name="Registration Submitted">
+        <t t-call="website.layout">
+            <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe);min-height:100vh;display:flex;align-items:center;padding:60px 0;">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-md-6 col-lg-5">
+                            <div style="background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.08);padding:52px 44px;text-align:center;">
+                                <t t-if="error">
+                                    <div style="width:72px;height:72px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                                        <i class="fa fa-exclamation-triangle" style="color:#dc2626;font-size:1.8rem;"></i>
+                                    </div>
+                                    <h2 style="font-weight:800;color:#dc2626;margin-bottom:12px;">Registration Failed</h2>
+                                    <div class="alert" style="background:#fee2e2;border:none;border-radius:12px;color:#991b1b;font-size:0.88rem;" role="alert">
+                                        <t t-esc="error"/>
+                                    </div>
+                                    <a href="/lpms/employer/register" style="display:inline-block;background:#dc2626;color:#fff;border-radius:10px;padding:12px 28px;font-weight:700;text-decoration:none;font-size:0.9rem;">
+                                        <i class="fa fa-arrow-left me-2"></i> Try Again
+                                    </a>
+                                </t>
+                                <t t-else="">
+                                    <div style="width:80px;height:80px;background:linear-gradient(135deg,#1d4ed8,#1e40af);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+                                        <i class="fa fa-check" style="color:#fff;font-size:2rem;"></i>
+                                    </div>
+                                    <h2 style="font-weight:800;color:#111827;font-size:1.6rem;margin-bottom:12px;">Registration Successful!</h2>
+                                    <p style="color:#6b7280;line-height:1.7;margin-bottom:28px;">
+                                        Thank you for registering with LPMS.<br/>
+                                        Our placement team will verify your details and approve your account shortly.
+                                    </p>
+                                    <a href="/" style="display:inline-block;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;border-radius:10px;padding:12px 28px;font-weight:700;text-decoration:none;font-size:0.9rem;">
+                                        <i class="fa fa-home me-2"></i> Back to Home
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         EMPLOYER DASHBOARD
+    =========================================== -->
+    <template id="lpms_employer_dashboard" name="Employer Dashboard">
+        <t t-call="website.layout">
+            <style>
+                .emp-dash { background:#f8fafc; min-height:100vh; }
+                .emp-sidebar { background:#1e293b; min-height:100vh; padding:0; position:fixed; top:0; left:0; width:220px; z-index:100; }
+                .emp-sidebar-brand { padding:24px 20px; border-bottom:1px solid rgba(255,255,255,0.08); }
+                .emp-sidebar-brand span { color:#fff; font-weight:700; font-size:1rem; }
+                .emp-sidebar .nav-link { color:rgba(255,255,255,0.65); padding:12px 20px; font-size:0.85rem; font-weight:500; border-radius:0; transition:all 0.2s; display:flex; align-items:center; gap:10px; }
+                .emp-sidebar .nav-link:hover, .emp-sidebar .nav-link.active { color:#fff; background:rgba(255,255,255,0.08); }
+                .emp-sidebar .nav-link.active { border-left:3px solid #3b82f6; }
+                .emp-main { margin-left:220px; padding:32px; }
+                .emp-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+                .emp-topbar h1 { font-size:1.4rem; font-weight:700; color:#0f172a; margin:0; }
+                .emp-stat-card { background:#fff; border-radius:16px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.05); border:1px solid #f1f5f9; }
+                .emp-stat-card .stat-icon { width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:14px; }
+                .emp-stat-card .stat-value { font-size:2rem; font-weight:800; line-height:1; color:#0f172a; }
+                .emp-stat-card .stat-label { font-size:0.78rem; color:#64748b; margin-top:4px; font-weight:500; }
+                .emp-table-card { background:#fff; border-radius:16px; box-shadow:0 2px 12px rgba(0,0,0,0.05); border:1px solid #f1f5f9; overflow:hidden; }
+                .emp-table-card table thead th { background:#f8fafc; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; border:none; padding:14px 16px; }
+                .emp-table-card table tbody td { padding:14px 16px; font-size:0.875rem; color:#374151; border-color:#f1f5f9; vertical-align:middle; }
+                @media(max-width:768px){ .emp-sidebar{display:none;} .emp-main{margin-left:0;padding:20px;} }
+            </style>
+
+            <div class="emp-dash">
+                <nav class="emp-sidebar d-none d-md-block">
+                    <div class="emp-sidebar-brand">
+                        <i class="fa fa-briefcase me-2" style="color:#3b82f6;"></i>
+                        <span>Employer Portal</span>
+                    </div>
+                    <ul class="nav flex-column pt-2">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/lpms/employer/dashboard">
+                                <i class="fa fa-th-large"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/lpms/employer/post_job">
+                                <i class="fa fa-plus-circle"></i> Post New Job
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/lpms/employer/my_jobs">
+                                <i class="fa fa-list-alt"></i> My Job Posts
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <main class="emp-main">
+                    <div class="emp-topbar">
+                        <h1>Dashboard</h1>
+                        <a href="/lpms/employer/post_job" style="background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;border-radius:10px;padding:10px 20px;font-weight:600;font-size:0.85rem;text-decoration:none;">
+                            <i class="fa fa-plus me-2"></i> Post New Job
+                        </a>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-lg-3">
+                            <div class="emp-stat-card">
+                                <div class="stat-icon" style="background:#dbeafe;"><i class="fa fa-briefcase" style="color:#1d4ed8;"></i></div>
+                                <div class="stat-value"><t t-esc="total_jobs"/></div>
+                                <div class="stat-label">Total Jobs Posted</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="emp-stat-card">
+                                <div class="stat-icon" style="background:#fef9c3;"><i class="fa fa-clock-o" style="color:#ca8a04;"></i></div>
+                                <div class="stat-value"><t t-esc="pending_jobs"/></div>
+                                <div class="stat-label">Pending Approval</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="emp-stat-card">
+                                <div class="stat-icon" style="background:#dcfce7;"><i class="fa fa-check-circle" style="color:#16a34a;"></i></div>
+                                <div class="stat-value"><t t-esc="active_jobs"/></div>
+                                <div class="stat-label">Active Jobs</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="emp-stat-card">
+                                <div class="stat-icon" style="background:#f0e6ff;"><i class="fa fa-users" style="color:#7c3aed;"></i></div>
+                                <div class="stat-value"><t t-esc="applications_received"/></div>
+                                <div class="stat-label">Applications Received</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 style="font-weight:700;color:#0f172a;margin-bottom:14px;">Recent Job Posts</h5>
+                    <div class="emp-table-card">
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Salary</th>
+                                        <th>Experience</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Applications</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="recent_jobs" t-as="job">
+                                        <tr>
+                                            <td class="fw-semibold"><t t-esc="job.name"/></td>
+                                            <td class="text-muted"><t t-esc="job.salary or '—'"/></td>
+                                            <td>
+                                                <t t-if="job.experience_required == 'fresher'">Fresher</t>
+                                                <t t-elif="job.experience_required == '1_3'">1–3 Years</t>
+                                                <t t-elif="job.experience_required == '3_5'">3–5 Years</t>
+                                                <t t-elif="job.experience_required == '5_plus'">5+ Years</t>
+                                            </td>
+                                            <td>
+                                                <span t-if="job.state == 'draft'" style="background:#f1f5f9;color:#475569;border-radius:6px;padding:3px 10px;font-size:0.75rem;font-weight:600;">Draft</span>
+                                                <span t-elif="job.state == 'pending'" style="background:#fef9c3;color:#854d0e;border-radius:6px;padding:3px 10px;font-size:0.75rem;font-weight:600;">Pending</span>
+                                                <span t-elif="job.state == 'approved'" style="background:#dcfce7;color:#166534;border-radius:6px;padding:3px 10px;font-size:0.75rem;font-weight:600;">Active</span>
+                                                <span t-elif="job.state == 'rejected'" style="background:#fee2e2;color:#991b1b;border-radius:6px;padding:3px 10px;font-size:0.75rem;font-weight:600;">Rejected</span>
+                                                <span t-elif="job.state == 'closed'" style="background:#f1f5f9;color:#334155;border-radius:6px;padding:3px 10px;font-size:0.75rem;font-weight:600;">Closed</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span style="background:#ede9fe;color:#6d28d9;border-radius:20px;padding:2px 10px;font-size:0.78rem;font-weight:700;">
+                                                    <t t-esc="job.application_count"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a t-attf-href="/lpms/employer/job/#{job.id}/applicants"
+                                                   style="font-size:0.8rem;color:#1d4ed8;font-weight:600;text-decoration:none;">
+                                                    View <i class="fa fa-arrow-right ms-1"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not recent_jobs">
+                                        <td colspan="6" class="text-center py-4 text-muted" style="font-size:0.88rem;">
+                                            No jobs posted yet. <a href="/lpms/employer/post_job">Post your first job</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         POST JOB FORM
+    =========================================== -->
+    <template id="lpms_post_job_form" name="Post New Job">
+        <t t-call="website.layout">
+            <div style="background:#f8fafc;min-height:100vh;padding:40px 0;">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <nav aria-label="breadcrumb" style="margin-bottom:20px;">
+                                <ol class="breadcrumb" style="font-size:0.82rem;">
+                                    <li class="breadcrumb-item"><a href="/lpms/employer/dashboard" style="color:#1d4ed8;">Dashboard</a></li>
+                                    <li class="breadcrumb-item active">Post New Job</li>
+                                </ol>
+                            </nav>
+                            <div style="background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(0,0,0,0.06);overflow:hidden;">
+                                <div style="background:linear-gradient(135deg,#1d4ed8,#1e40af);padding:28px 36px;">
+                                    <h4 style="margin:0;color:#fff;font-weight:700;">Create Job Posting</h4>
+                                    <p style="margin:4px 0 0;color:rgba(255,255,255,0.75);font-size:0.85rem;">Fill in the details to attract the right candidates</p>
+                                </div>
+                                <div style="padding:36px;">
+                                    <form action="/lpms/employer/post_job" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Job Title <span style="color:#ef4444;">*</span>
+                                            </label>
+                                            <input type="text" class="form-control" name="name" required="required"
+                                                   placeholder="e.g. Senior Python Developer"
+                                                   style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;"/>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                Company Name <span style="color:#ef4444;">*</span>
+                                            </label>
+                                            <t t-if="employer">
+                                                <input type="text" class="form-control" name="company_name"
+                                                       t-att-value="employer.company_name" readonly="readonly"
+                                                       style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;background:#f3f4f6;"/>
+                                            </t>
+                                            <t t-else="">
+                                                <input type="text" class="form-control" name="company_name" required="required"
+                                                       placeholder="Your company name"
+                                                       style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;"/>
+                                            </t>
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">Salary Range</label>
+                                                <input type="text" class="form-control" name="salary"
+                                                       placeholder="e.g. ₹15,000 – ₹25,000/month"
+                                                       style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">Location</label>
+                                                <input type="text" class="form-control" name="location"
+                                                       placeholder="e.g. Kochi / Remote"
+                                                       style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                    Experience Required <span style="color:#ef4444;">*</span>
+                                                </label>
+                                                <select class="form-select" name="experience_required" required="required"
+                                                        style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;">
+                                                    <option value="fresher">Fresher</option>
+                                                    <option value="1_3">1–3 Years</option>
+                                                    <option value="3_5">3–5 Years</option>
+                                                    <option value="5_plus">5+ Years</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">
+                                                    Job Type <span style="color:#ef4444;">*</span>
+                                                </label>
+                                                <select class="form-select" name="job_type" required="required"
+                                                        style="border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;font-size:0.88rem;">
+                                                    <option value="full_time">Full Time</option>
+                                                    <option value="part_time">Part Time</option>
+                                                    <option value="internship">Internship</option>
+                                                    <option value="contract">Contract</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label class="form-label" style="font-size:0.82rem;font-weight:600;color:#374151;">Job Description</label>
+                                            <textarea class="form-control" name="description" rows="5"
+                                                      placeholder="Describe the role, responsibilities, and requirements..."
+                                                      style="border:1.5px solid #e5e7eb;border-radius:10px;padding:12px 14px;font-size:0.88rem;resize:vertical;"></textarea>
+                                        </div>
+
+                                        <button type="submit"
+                                                style="background:linear-gradient(135deg,#1d4ed8,#1e40af);border:none;border-radius:12px;color:#fff;font-weight:700;padding:13px 28px;font-size:0.9rem;width:100%;transition:all 0.25s;box-shadow:0 4px 16px rgba(29,78,216,0.3);">
+                                            <i class="fa fa-paper-plane me-2"></i> Publish Job
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         EMPLOYER MY JOBS LIST
+    =========================================== -->
+    <template id="lpms_employer_job_list" name="My Jobs">
+        <t t-call="website.layout">
+            <style>
+                .emp-dash { background:#f8fafc; min-height:100vh; }
+                .emp-sidebar2 { background:#1e293b; min-height:100vh; padding:0; position:fixed; top:0; left:0; width:220px; z-index:100; }
+                .emp-sidebar2-brand { padding:24px 20px; border-bottom:1px solid rgba(255,255,255,0.08); }
+                .emp-sidebar2 .nav-link { color:rgba(255,255,255,0.65); padding:12px 20px; font-size:0.85rem; font-weight:500; display:flex; align-items:center; gap:10px; transition:all 0.2s; }
+                .emp-sidebar2 .nav-link:hover, .emp-sidebar2 .nav-link.active { color:#fff; background:rgba(255,255,255,0.08); }
+                .emp-sidebar2 .nav-link.active { border-left:3px solid #3b82f6; }
+                .emp-main2 { margin-left:220px; padding:32px; }
+                @media(max-width:768px){ .emp-sidebar2{display:none;} .emp-main2{margin-left:0;padding:20px;} }
+            </style>
+
+            <div class="emp-dash">
+                <nav class="emp-sidebar2 d-none d-md-block">
+                    <div class="emp-sidebar2-brand">
+                        <i class="fa fa-briefcase me-2" style="color:#3b82f6;"></i>
+                        <span style="color:#fff;font-weight:700;">Employer Portal</span>
+                    </div>
+                    <ul class="nav flex-column pt-2">
+                        <li class="nav-item"><a class="nav-link" href="/lpms/employer/dashboard"><i class="fa fa-th-large"></i> Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/lpms/employer/post_job"><i class="fa fa-plus-circle"></i> Post New Job</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="/lpms/employer/my_jobs"><i class="fa fa-list-alt"></i> My Job Posts</a></li>
+                    </ul>
+                </nav>
+
+                <main class="emp-main2">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+                        <h1 style="font-size:1.4rem;font-weight:700;color:#0f172a;margin:0;">My Job Posts</h1>
+                        <a href="/lpms/employer/post_job" style="background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;border-radius:10px;padding:10px 20px;font-weight:600;font-size:0.85rem;text-decoration:none;">
+                            <i class="fa fa-plus me-1"></i> Post New Job
+                        </a>
+                    </div>
+
+                    <div style="background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border:1px solid #f1f5f9;overflow:hidden;">
+                        <div class="table-responsive">
+                            <table class="table mb-0">
+                                <thead style="background:#f8fafc;">
+                                    <tr>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;padding:14px 16px;border:none;">Job Title</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;padding:14px 16px;border:none;">Salary</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;padding:14px 16px;border:none;">Experience</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;padding:14px 16px;border:none;">Status</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;padding:14px 16px;border:none;text-align:center;">Applications</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="jobs" t-as="job">
+                                        <tr style="border-color:#f1f5f9;">
+                                            <td style="padding:14px 16px;font-weight:600;color:#1e293b;font-size:0.875rem;"><t t-esc="job.name"/></td>
+                                            <td style="padding:14px 16px;color:#64748b;font-size:0.875rem;"><t t-esc="job.salary or '—'"/></td>
+                                            <td style="padding:14px 16px;font-size:0.875rem;color:#374151;">
+                                                <t t-if="job.experience_required == 'fresher'">Fresher</t>
+                                                <t t-elif="job.experience_required == '1_3'">1–3 Years</t>
+                                                <t t-elif="job.experience_required == '3_5'">3–5 Years</t>
+                                                <t t-elif="job.experience_required == '5_plus'">5+ Years</t>
+                                            </td>
+                                            <td style="padding:14px 16px;">
+                                                <span t-if="job.state == 'draft'" style="background:#f1f5f9;color:#475569;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Draft</span>
+                                                <span t-elif="job.state == 'pending'" style="background:#fef9c3;color:#854d0e;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Pending</span>
+                                                <span t-elif="job.state == 'approved'" style="background:#dcfce7;color:#166534;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Active</span>
+                                                <span t-elif="job.state == 'rejected'" style="background:#fee2e2;color:#991b1b;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Rejected</span>
+                                                <span t-elif="job.state == 'closed'" style="background:#f1f5f9;color:#334155;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Closed</span>
+                                            </td>
+                                            <td style="padding:14px 16px;text-align:center;">
+                                                <span style="background:#ede9fe;color:#6d28d9;border-radius:20px;padding:3px 12px;font-size:0.78rem;font-weight:700;">
+                                                    <t t-esc="job.application_count"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not jobs">
+                                        <td colspan="5" style="text-align:center;padding:40px;color:#94a3b8;font-size:0.88rem;">
+                                            No jobs posted yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         EMPLOYER JOB APPLICANTS
+    =========================================== -->
+    <template id="lpms_employer_job_applications" name="Job Applicants">
+        <t t-call="website.layout">
+            <div style="background:#f8fafc;min-height:100vh;padding:40px 0;">
+                <div class="container-lg">
+                    <nav aria-label="breadcrumb" style="margin-bottom:20px;">
+                        <ol class="breadcrumb" style="font-size:0.82rem;">
+                            <li class="breadcrumb-item"><a href="/lpms/employer/dashboard" style="color:#1d4ed8;">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="/lpms/employer/my_jobs" style="color:#1d4ed8;">My Jobs</a></li>
+                            <li class="breadcrumb-item active"><t t-esc="job.name"/></li>
+                        </ol>
+                    </nav>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+                        <div>
+                            <h2 style="font-size:1.4rem;font-weight:800;color:#0f172a;margin:0;"><t t-esc="job.name"/></h2>
+                            <p style="color:#64748b;margin:4px 0 0;font-size:0.85rem;">Applicants List</p>
+                        </div>
+                        <span style="background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:6px 18px;font-size:0.85rem;font-weight:700;">
+                            <i class="fa fa-users me-1"></i> Total: <t t-esc="len(applications)"/>
+                        </span>
+                    </div>
+
+                    <div style="background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.05);overflow:hidden;">
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle">
+                                <thead style="background:#f8fafc;">
+                                    <tr>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;">Candidate</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;">Course</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;">Skills</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;">CV</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;">Applied</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;">Status</th>
+                                        <th style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;padding:14px 16px;border:none;text-align:right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="applications" t-as="app">
+                                        <tr style="border-color:#f1f5f9;">
+                                            <td style="padding:14px 16px;">
+                                                <div style="font-weight:600;color:#1e293b;font-size:0.875rem;"><t t-esc="app.student_id.name"/></div>
+                                                <div style="font-size:0.78rem;color:#64748b;"><t t-esc="app.student_id.email"/></div>
+                                                <div style="font-size:0.78rem;color:#64748b;"><t t-esc="app.student_id.phone_number"/></div>
+                                            </td>
+                                            <td style="padding:14px 16px;">
+                                                <div style="font-size:0.85rem;color:#374151;" t-if="app.student_id.course_id">
+                                                    <t t-esc="app.student_id.course_id.name"/>
+                                                </div>
+                                            </td>
+                                            <td style="padding:14px 16px;">
+                                                <t t-foreach="app.student_id.skill_ids" t-as="skill">
+                                                    <span style="background:#f1f5f9;color:#475569;border-radius:6px;padding:2px 8px;font-size:0.72rem;font-weight:600;margin-right:3px;display:inline-block;margin-bottom:3px;">
+                                                        <t t-esc="skill.name"/>
+                                                    </span>
+                                                </t>
+                                            </td>
+                                            <td style="padding:14px 16px;">
+                                                <t t-if="app.student_id.student_resume">
+                                                    <a t-attf-href="/web/content/op.student/#{app.student_id.id}/student_resume/#{app.student_id.student_resume_name}?download=true"
+                                                       target="_blank"
+                                                       style="background:#dbeafe;color:#1d4ed8;border-radius:8px;padding:5px 12px;font-size:0.78rem;font-weight:600;text-decoration:none;">
+                                                        <i class="fa fa-download me-1"></i> CV
+                                                    </a>
+                                                </t>
+                                                <t t-else="">
+                                                    <span style="color:#94a3b8;font-size:0.78rem;">Not uploaded</span>
+                                                </t>
+                                            </td>
+                                            <td style="padding:14px 16px;font-size:0.82rem;color:#64748b;">
+                                                <span t-field="app.date_applied"/>
+                                            </td>
+                                            <td style="padding:14px 16px;">
+                                                <span t-if="app.status == 'applied'" style="background:#dbeafe;color:#1e40af;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Applied</span>
+                                                <span t-elif="app.status == 'shortlisted'" style="background:#fef9c3;color:#854d0e;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Shortlisted</span>
+                                                <span t-elif="app.status == 'placed'" style="background:#dcfce7;color:#166534;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Placed</span>
+                                                <span t-elif="app.status == 'rejected'" style="background:#fee2e2;color:#991b1b;border-radius:6px;padding:3px 10px;font-size:0.72rem;font-weight:700;">Rejected</span>
+                                            </td>
+                                            <td style="padding:14px 16px;text-align:right;">
+                                                <div class="dropdown">
+                                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                                            style="font-size:0.78rem;border-radius:8px;"
+                                                            type="button" data-bs-toggle="dropdown">
+                                                        Update
+                                                    </button>
+                                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="border-radius:12px;font-size:0.82rem;">
+                                                        <li>
+                                                            <form action="/lpms/employer/update_applicant_status" method="post">
+                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                <input type="hidden" name="job_id" t-att-value="job.id"/>
+                                                                <input type="hidden" name="status" value="shortlisted"/>
+                                                                <button type="submit" class="dropdown-item" style="color:#92400e;">
+                                                                    <i class="fa fa-star me-2"></i> Shortlist
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                        <li>
+                                                            <form action="/lpms/employer/update_applicant_status" method="post">
+                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                <input type="hidden" name="job_id" t-att-value="job.id"/>
+                                                                <input type="hidden" name="status" value="placed"/>
+                                                                <button type="submit" class="dropdown-item" style="color:#166534;">
+                                                                    <i class="fa fa-trophy me-2"></i> Mark Placed
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                        <li><hr class="dropdown-divider"/></li>
+                                                        <li>
+                                                            <form action="/lpms/employer/update_applicant_status" method="post">
+                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                                <input type="hidden" name="job_id" t-att-value="job.id"/>
+                                                                <input type="hidden" name="status" value="rejected"/>
+                                                                <button type="submit" class="dropdown-item" style="color:#991b1b;">
+                                                                    <i class="fa fa-times me-2"></i> Reject
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not applications">
+                                        <td colspan="7" style="text-align:center;padding:48px;color:#94a3b8;font-size:0.88rem;">
+                                            <i class="fa fa-inbox fa-2x mb-3 d-block"></i>
+                                            No applicants for this job yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+<!-- ==========================================
+         STUDENT DASHBOARD
+    =========================================== -->
+    <template id="lpms_student_dashboard" name="LPMS Student Dashboard">
+        <t t-call="website.layout">
+            <div class="lpms-dashboard">
+                <!-- Navbar -->
+                <div class="lpms-navbar d-flex justify-content-between align-items-center">
+                    <div class="lpms-brand">
+                        <img src="/logo.png" height="40" alt="Logo" class="me-2"/>
+                        <span>LPMS Dashboard</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="dropdown">
+                            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="me-2 text-dark font-weight-bold" t-esc="user.name"/>
+                                <img t-att-src="image_data_uri(user.image_1920) if user.image_1920 else '/web/static/img/user_menu_avatar.png'"
+                                     class="rounded-circle border" width="40" height="40"/>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                                <li><a class="dropdown-item" href="/my/account">My Account</a></li>
+                                <li><hr class="dropdown-divider"/></li>
+                                <li><a class="dropdown-item" href="/web/session/logout">Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container py-5">
+                    <div class="row g-4">
+
+                        <!-- 1. My Profile -->
+                        <div class="col-md-4 col-lg-4">
+                            <div class="lpms-card">
+                                <div class="lpms-card-header">
+                                    <h5 class="lpms-card-title">My Profile</h5>
+                                    <div class="lpms-icon-box"><i class="fa fa-user"></i></div>
+                                </div>
+                                <div class="text-center mb-3">
+                                    <img t-att-src="image_data_uri(user.image_1920) if user.image_1920 else '/web/static/img/user_menu_avatar.png'"
+                                         class="rounded-circle mb-3" width="80" height="80"/>
+                                    <h4 class="mb-0 fw-bold" t-esc="user.name"/>
+                                    <p class="text-muted small" t-esc="application.email"/>
+                                </div>
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between text-muted small mb-2">
+                                        <span>Phone</span>
+                                        <span class="fw-medium text-dark" t-esc="application.phone_number"/>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-muted small mb-2">
+                                        <span>Branch</span>
+                                        <span class="fw-medium text-dark text-capitalize" t-esc="application.logic_branch"/>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-muted small">
+                                        <span>Year of Pass</span>
+                                        <span class="fw-medium text-dark" t-esc="application.year_of_pass"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Application Status -->
+                        <div class="col-md-4 col-lg-4">
+                            <div class="lpms-card">
+                                <div class="lpms-card-header">
+                                    <h5 class="lpms-card-title">Application Status</h5>
+                                    <div class="lpms-icon-box"><i class="fa fa-flag"></i></div>
+                                </div>
+                                <div class="d-flex align-items-end mb-2">
+                                    <h2 class="lpms-stat-value mb-0 text-capitalize" t-esc="application.state"/>
+                                </div>
+                                <p class="lpms-stat-label">Current Stage</p>
+                                <div class="lpms-progress-track">
+                                    <div class="lpms-progress-fill"
+                                         t-att-style="'width: 33%' if application.state == 'applied' else ('width: 66%' if application.state == 'verified' else 'width: 100%')"/>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mt-2">
+                                    <span>Applied</span>
+                                    <span>Verified</span>
+                                    <span>Approved</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. My CV -->
+                        <div class="col-md-4 col-lg-4">
+                            <div class="lpms-card">
+                                <div class="lpms-card-header">
+                                    <h5 class="lpms-card-title">My Resume / CV</h5>
+                                    <div class="lpms-icon-box"><i class="fa fa-file-text"></i></div>
+                                </div>
+                                <t t-if="application.cv_status == 'submitted'">
+                                    <div class="text-center py-4">
+                                        <i class="fa fa-clock-o text-warning fa-3x mb-3"></i>
+                                        <h5>Under Review</h5>
+                                        <p class="small text-muted mb-2">Placement officer is reviewing your CV.</p>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#uploadCVModal">
+                                            <i class="fa fa-refresh me-1"></i> Update CV
+                                        </button>
+                                    </div>
+                                </t>
+                                <t t-elif="application.cv_status == 'approved'">
+                                    <div class="text-center py-4">
+                                        <i class="fa fa-check-circle text-success fa-3x mb-3"></i>
+                                        <h5>Approved</h5>
+                                        <p class="small text-muted mb-2">Verified and ready.</p>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#uploadCVModal">
+                                            <i class="fa fa-refresh me-1"></i> Update CV
+                                        </button>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="text-center">
+                                        <p class="small text-muted mb-3" t-if="application.cv_status == 'rejected'">
+                                            Previous CV was rejected.
+                                        </p>
+                                        <button type="button" class="btn btn-lpms-primary"
+                                                data-bs-toggle="modal" data-bs-target="#uploadCVModal">
+                                            <i class="fa fa-upload me-2"></i> Upload CV
+                                        </button>
+                                        <p class="small text-muted mt-2">PDF or Docx format</p>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- 4. Job Openings -->
+                        <div class="col-md-4 col-lg-4">
+                            <t t-if="job_access_allowed">
+                                <a href="/lpms/jobs" class="text-decoration-none text-dark">
+                                    <div class="lpms-card">
+                                        <div class="lpms-card-header">
+                                            <h5 class="lpms-card-title">Job Openings</h5>
+                                            <div class="lpms-icon-box"><i class="fa fa-briefcase"></i></div>
+                                        </div>
+                                        <h2 class="lpms-stat-value"><t t-esc="job_count"/></h2>
+                                        <p class="lpms-stat-label">Active Positions</p>
+                                        <small class="text-primary mt-2 d-block">Click to view <i class="fa fa-arrow-right ms-1"></i></small>
+                                    </div>
+                                </a>
+                            </t>
+                            <t t-else="">
+                                <div class="lpms-card text-muted">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Job Openings</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-lock"></i></div>
+                                    </div>
+                                    <div class="text-center py-4">
+                                        <i class="fa fa-lock fa-3x mb-3"></i>
+                                        <h5>Restricted</h5>
+                                        <p class="small mb-0">Contact Placement Officer</p>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- 5. Mock Interviews -->
+                        <div class="col-md-4 col-lg-4">
+                            <div class="lpms-card">
+                                <div class="lpms-card-header">
+                                    <h5 class="lpms-card-title">Mock Interviews</h5>
+                                    <div class="lpms-icon-box"><i class="fa fa-users"></i></div>
+                                </div>
+                                <t t-if="application.cv_status != 'approved'">
+                                    <div class="text-center py-3">
+                                        <i class="fa fa-lock fa-2x text-muted mb-2"></i>
+                                        <p class="small text-muted mb-0">Complete CV Approval to unlock</p>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <t t-if="not application.mock_interview_date">
+                                        <div class="text-center py-2">
+                                            <p class="text-muted small mb-2">Schedule your mock interview</p>
+                                            <button class="btn btn-lpms-primary btn-sm w-100"
+                                                    data-bs-toggle="modal" data-bs-target="#fixInterviewModal">
+                                                Schedule Now
+                                            </button>
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="p-2 bg-light rounded text-center mb-2">
+                                            <div class="fw-bold text-primary">
+                                                <span t-field="application.mock_interview_date"
+                                                      t-options='{"widget": "datetime", "format": "MMM d, h:mm a"}'/>
+                                            </div>
+                                            <div class="badge bg-secondary mt-1">
+                                                <span t-field="application.interview_status"/>
+                                            </div>
+                                            <t t-if="application.interview_link">
+                                                <div class="mt-2 text-center">
+                                                    <a t-att-href="application.interview_link" target="_blank"
+                                                       class="btn btn-sm btn-outline-success">
+                                                        <i class="fa fa-video-camera me-1"></i> Join Interview
+                                                    </a>
+                                                </div>
+                                            </t>
+                                            <t t-if="application.mock_interview_remarks">
+                                                <div class="mt-2 text-start small border-top pt-2 text-muted">
+                                                    <strong>Remarks: </strong>
+                                                    <span t-esc="application.mock_interview_remarks"/>
+                                                </div>
+                                            </t>
+                                        </div>
+                                        <t t-if="application.interview_status == 'reschedule_suggested'">
+                                            <div class="alert alert-warning p-2 small mb-0 text-center">
+                                                <i class="fa fa-calendar-check-o me-1"></i> Suggested:<br/>
+                                                <span class="fw-bold" t-field="application.suggested_interview_date"
+                                                      t-options='{"widget": "datetime", "format": "MMM d, h:mm a"}'/>
+                                                <form action="/lpms/approve_interview_date" method="post" class="mt-2">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <button type="submit" class="btn btn-success btn-sm w-100">Approve Date</button>
+                                                </form>
+                                            </div>
+                                        </t>
+                                    </t>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- 6. My Skills -->
+                        <div class="col-md-4 col-lg-4">
+                            <div class="lpms-card">
+                                <div class="lpms-card-header">
+                                    <h5 class="lpms-card-title">My Skills</h5>
+                                    <div class="lpms-icon-box"><i class="fa fa-code"></i></div>
+                                </div>
+                                <div class="lpms-skills-list mb-3" style="max-height:100px;overflow-y:auto;">
+                                    <t t-if="application.skill_ids">
+                                        <t t-foreach="application.skill_ids" t-as="skill">
+                                            <div class="d-flex justify-content-between align-items-center mb-1 p-1 border rounded bg-white small">
+                                                <span class="fw-medium" t-esc="skill.name"/>
+                                                <span t-attf-class="badge #{'bg-success' if skill.skill_level == 'expert' else 'bg-info' if skill.skill_level == 'advanced' else 'bg-primary' if skill.skill_level == 'intermediate' else 'bg-secondary'} rounded-pill"
+                                                      style="font-size:0.65rem;">
+                                                    <t t-esc="skill.skill_level"/>
+                                                </span>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="text-muted small">No skills added yet.</div>
+                                    </t>
+                                </div>
+                                <button class="btn btn-lpms-outline btn-sm mt-auto w-100"
+                                        data-bs-toggle="modal" data-bs-target="#addSkillModal">
+                                    <i class="fa fa-plus me-1"></i> Add Skill
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 7. Placement Test -->
+                        <div class="col-md-4 col-lg-4">
+                            <t t-if="application.placement_test_link">
+                                <a t-att-href="application.placement_test_link" target="_blank"
+                                   class="text-decoration-none text-dark">
+                                    <div class="lpms-card">
+                                        <div class="lpms-card-header">
+                                            <h5 class="lpms-card-title">Placement Test</h5>
+                                            <div class="lpms-icon-box"><i class="fa fa-pencil-square-o"></i></div>
+                                        </div>
+                                        <h2 class="lpms-stat-value">Active</h2>
+                                        <p class="lpms-stat-label">Click to Start</p>
+                                        <small class="text-primary mt-2 d-block">
+                                            External Link <i class="fa fa-external-link ms-1"></i>
+                                        </small>
+                                    </div>
+                                </a>
+                            </t>
+                            <t t-else="">
+                                <div class="lpms-card text-muted">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Placement Test</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-pencil-square-o"></i></div>
+                                    </div>
+                                    <h2 class="lpms-stat-value">-</h2>
+                                    <p class="lpms-stat-label">No Test Assigned</p>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- 8. Learning Hub -->
+                        <div class="col-md-12 col-lg-12">
+                            <t t-if="video_access_allowed">
+                                <div class="lpms-card">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Learning Hub</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-play-circle"></i></div>
+                                    </div>
+                                    <div class="row">
+                                        <t t-if="videos">
+                                            <t t-foreach="videos" t-as="video">
+                                                <div class="col-md-6 col-lg-4 mb-4">
+                                                    <div class="card h-100 border-0 shadow-sm">
+                                                        <div class="card-body p-2">
+                                                            <div class="ratio ratio-16x9 mb-2">
+                                                                <t t-raw="video.embed_code"/>
+                                                            </div>
+                                                            <h6 class="card-title text-truncate"
+                                                                t-att-title="video.title">
+                                                                <t t-esc="video.title"/>
+                                                            </h6>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="text-center py-3 text-muted">
+                                                No learning videos available at the moment.
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="lpms-card text-muted">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Learning Hub</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-lock"></i></div>
+                                    </div>
+                                    <div class="text-center py-4">
+                                        <i class="fa fa-lock fa-3x mb-3"></i>
+                                        <h5>Restricted Access</h5>
+                                        <p class="small mb-0">Contact Placement Officer to unlock learning resources.</p>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- 9. Learning Materials -->
+                        <div class="col-md-4 col-lg-4">
+                            <t t-if="learning_material_access_allowed">
+                                <a href="/lpms/student/learning_materials" class="text-decoration-none text-dark">
+                                    <div class="lpms-card">
+                                        <div class="lpms-card-header">
+                                            <h5 class="lpms-card-title">Learning Materials</h5>
+                                            <div class="lpms-icon-box"><i class="fa fa-book"></i></div>
+                                        </div>
+                                        <h2 class="lpms-stat-value"><t t-esc="learning_materials_count"/></h2>
+                                        <p class="lpms-stat-label">Resources Available</p>
+                                        <small class="text-primary mt-2 d-block">
+                                            View Materials <i class="fa fa-arrow-right ms-1"></i>
+                                        </small>
+                                    </div>
+                                </a>
+                            </t>
+                            <t t-else="">
+                                <div class="lpms-card text-muted">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Learning Materials</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-lock"></i></div>
+                                    </div>
+                                    <div class="text-center py-4">
+                                        <i class="fa fa-lock fa-3x mb-3"></i>
+                                        <h5>Restricted Access</h5>
+                                        <p class="small mb-0">Contact Placement Officer.</p>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- 10. Placement Status -->
+                        <div class="col-md-4 col-lg-4">
+                            <a href="/lpms/my_applications" class="text-decoration-none text-dark">
+                                <div class="lpms-card">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Placement Status</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-trophy"></i></div>
+                                    </div>
+                                    <div class="row text-center mt-2">
+                                        <div class="col-4">
+                                            <h5 class="fw-bold mb-0 text-info"><t t-esc="applied_count"/></h5>
+                                            <small class="text-muted" style="font-size:0.7rem;">Applied</small>
+                                        </div>
+                                        <div class="col-4 border-start border-end">
+                                            <h5 class="fw-bold mb-0 text-warning"><t t-esc="shortlisted_count"/></h5>
+                                            <small class="text-muted" style="font-size:0.7rem;">Shortlisted</small>
+                                        </div>
+                                        <div class="col-4">
+                                            <h5 class="fw-bold mb-0 text-success"><t t-esc="placed_count"/></h5>
+                                            <small class="text-muted" style="font-size:0.7rem;">Selected</small>
+                                        </div>
+                                    </div>
+                                    <small class="text-primary mt-3 d-block text-center">
+                                        Update Status / View <i class="fa fa-arrow-right ms-1"></i>
+                                    </small>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 11. Referral Earnings -->
+                        <div class="col-md-4 col-lg-4">
+                            <a href="/lpms/referrals" class="text-decoration-none text-dark">
+                                <div class="lpms-card">
+                                    <div class="lpms-card-header">
+                                        <h5 class="lpms-card-title">Referral Earnings</h5>
+                                        <div class="lpms-icon-box"><i class="fa fa-gift"></i></div>
+                                    </div>
+                                    <h2 class="lpms-stat-value">₹ <t t-esc="sum(request.env['lpms.referral'].sudo().search([('referrer_id', '=', application.id)]).mapped('referral_earning'))"/></h2>
+                                    <p class="lpms-stat-label">Total Earnings</p>
+                                    <small class="text-primary mt-2 d-block">
+                                        Refer &amp; Earn <i class="fa fa-arrow-right ms-1"></i>
+                                    </small>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 12. Notifications -->
+                        <div class="col-md-4 col-lg-4">
+                            <div class="lpms-card">
+                                <div class="lpms-card-header">
+                                    <h5 class="lpms-card-title">Notifications</h5>
+                                    <div class="lpms-icon-box"><i class="fa fa-bell"></i></div>
+                                </div>
+                                <div class="small">
+                                    <t t-if="notifications">
+                                        <t t-foreach="notifications" t-as="notif">
+                                            <div class="mb-2 pb-2 border-bottom">
+                                                <i t-attf-class="fa fa-circle #{'text-danger' if notif.priority == 'high' else 'text-success'} me-1"
+                                                   style="font-size:8px;"></i>
+                                                <span class="fw-bold" t-esc="notif.title"/>
+                                                <div class="text-muted" style="font-size:0.8em;">
+                                                    <span t-field="notif.date"/> - <span t-esc="notif.message"/>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="text-muted">No new messages</div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Add Skill Modal -->
+                <div class="modal fade" id="addSkillModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-bottom-0">
+                                <h5 class="modal-title fw-bold">Add New Skill</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="/lpms/add_skill" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Skill Name</label>
+                                        <input type="text" class="form-control" name="skill_name"
+                                               placeholder="e.g. Python, Leadership" required="required"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Proficiency Level</label>
+                                        <select class="form-select" name="skill_level">
+                                            <option value="beginner">Beginner</option>
+                                            <option value="intermediate">Intermediate</option>
+                                            <option value="advanced">Advanced</option>
+                                            <option value="expert">Expert</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-lpms-primary">Add Skill</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload CV Modal -->
+                <div class="modal fade" id="uploadCVModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-bottom-0">
+                                <h5 class="modal-title fw-bold">Upload Resume</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="/lpms/upload_cv" method="post" enctype="multipart/form-data">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Select PDF/Docx File</label>
+                                        <input type="file" name="resume" class="form-control" required="required"/>
+                                    </div>
+                                    <button type="submit" class="btn btn-lpms-primary">Upload Now</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fix Interview Modal -->
+                <div class="modal fade" id="fixInterviewModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-bottom-0">
+                                <h5 class="modal-title fw-bold">Schedule Interview</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="/lpms/fix_interview" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Date &amp; Time</label>
+                                        <input type="datetime-local" class="form-control" name="interview_date"
+                                               required="required"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Remarks</label>
+                                        <textarea class="form-control" name="remarks" rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-lpms-primary">Confirm Booking</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         JOB LIST
+    =========================================== -->
+    <template id="lpms_job_list" name="LPMS Job Openings">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <a href="/my/lpms/dashboard" class="text-decoration-none text-muted mb-2 d-inline-block">
+                            <i class="fa fa-arrow-left me-1"></i> Back to Dashboard
+                        </a>
+                        <h2 class="fw-bold text-success">Job Openings</h2>
+                        <p class="text-muted">Explore and apply for the latest opportunities.</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <t t-foreach="job_openings" t-as="job">
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold text-dark mb-1"><t t-esc="job.name"/></h5>
+                                    <div class="mb-3 small">
+                                        <t t-if="job.closing_date">
+                                            <div class="text-danger">
+                                                <i class="fa fa-clock-o me-1"></i> Closes:
+                                                <span t-field="job.closing_date"/>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="text-success">
+                                                <i class="fa fa-check-circle me-1"></i> Open
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex flex-wrap gap-2 text-muted small">
+                                            <span t-if="job.location" class="badge bg-light text-dark border">
+                                                <i class="fa fa-map-marker me-1"></i> <t t-esc="job.location"/>
+                                            </span>
+                                            <span t-if="job.salary" class="badge bg-light text-dark border">
+                                                <i class="fa fa-money me-1"></i> <t t-esc="job.salary"/>
+                                            </span>
+                                            <span t-if="job.job_type" class="badge bg-light text-dark border">
+                                                <i class="fa fa-briefcase me-1"></i>
+                                                <t t-if="job.job_type == 'full_time'">Full Time</t>
+                                                <t t-elif="job.job_type == 'part_time'">Part Time</t>
+                                                <t t-elif="job.job_type == 'internship'">Internship</t>
+                                                <t t-elif="job.job_type == 'contract'">Contract</t>
+                                            </span>
+                                            <span t-if="job.experience_required" class="badge bg-light text-dark border">
+                                                <i class="fa fa-star me-1"></i>
+                                                <t t-if="job.experience_required == 'fresher'">Fresher</t>
+                                                <t t-elif="job.experience_required == '1_3'">1-3 Years</t>
+                                                <t t-elif="job.experience_required == '3_5'">3-5 Years</t>
+                                                <t t-elif="job.experience_required == '5_plus'">5+ Years</t>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="card-text mb-3 text-muted small">
+                                        <t t-raw="job.description"/>
+                                    </div>
+                                    <t t-if="job.id in applied_job_ids">
+                                        <button class="btn btn-secondary w-100" disabled="disabled">
+                                            <i class="fa fa-check me-1"></i> Already Applied
+                                        </button>
+                                    </t>
+                                    <t t-else="">
+                                        <a t-attf-href="/lpms/apply_job/#{job.id}" class="btn btn-success w-100">
+                                            Apply Now
+                                        </a>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-if="not job_openings">
+                        <div class="col-12 text-center py-5">
+                            <h4>No active job openings at the moment.</h4>
+                            <p class="text-muted">Please check back later.</p>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         MY APPLICATIONS
+    =========================================== -->
+    <template id="lpms_my_applications" name="My Applications">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <a href="/my/lpms/dashboard" class="text-decoration-none text-muted mb-2 d-inline-block">
+                            <i class="fa fa-arrow-left me-1"></i> Back to Dashboard
+                        </a>
+                        <h2 class="fw-bold text-primary">My Applications</h2>
+                    </div>
+                </div>
+                <div class="row">
+                    <t t-foreach="applications" t-as="app">
+                        <div class="col-12 mb-3">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body d-md-flex align-items-center justify-content-between">
+                                    <div class="mb-3 mb-md-0">
+                                        <h5 class="fw-bold mb-1"><t t-esc="app.job_id.name"/></h5>
+                                        <small class="text-muted">
+                                            <i class="fa fa-calendar me-1"></i> Applied:
+                                            <span t-field="app.date_applied"/>
+                                        </small>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span t-attf-class="badge #{'bg-info' if app.status == 'applied' else 'bg-warning' if app.status == 'shortlisted' else 'bg-success' if app.status == 'placed' else 'bg-danger'} p-2 rounded-pill">
+                                            <t t-esc="app.status.capitalize()"/>
+                                        </span>
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                                    type="button" data-bs-toggle="dropdown">
+                                                Update Status
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                                <li><h6 class="dropdown-header">Mark as...</h6></li>
+                                                <li>
+                                                    <form action="/lpms/update_status" method="post">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                                        <input type="hidden" name="status" value="shortlisted"/>
+                                                        <button type="submit" class="dropdown-item">Shortlisted</button>
+                                                    </form>
+                                                </li>
+                                                <li><hr class="dropdown-divider"/></li>
+                                                <li>
+                                                    <button class="dropdown-item text-success fw-bold"
+                                                            data-bs-toggle="modal"
+                                                            t-att-data-bs-target="'#uploadOfferModal' + str(app.id)">
+                                                        Placed (Upload Offer)
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload Offer Modal -->
+                        <div class="modal fade" t-att-id="'uploadOfferModal' + str(app.id)" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content rounded-4 border-0 shadow">
+                                    <div class="modal-header border-bottom-0">
+                                        <h5 class="modal-title fw-bold">Congratulations! 🎉</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="text-muted small">Please upload your offer letter to confirm placement.</p>
+                                        <form action="/lpms/update_status" method="post" enctype="multipart/form-data">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="app_id" t-att-value="app.id"/>
+                                            <input type="hidden" name="status" value="placed"/>
+                                            <div class="mb-3">
+                                                <label class="form-label text-muted small">Offer Letter (PDF/Image)</label>
+                                                <input type="file" name="offer_letter" class="form-control" required="required"/>
+                                            </div>
+                                            <div class="d-grid">
+                                                <button type="submit" class="btn btn-success">Confirm Placement</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-if="not applications">
+                        <div class="col-12 text-center py-5">
+                            <i class="fa fa-folder-open-o fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No applications found.</h4>
+                            <a href="/lpms/jobs" class="btn btn-primary mt-3">Browse Jobs</a>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         REFERRAL PAGE
+    =========================================== -->
+    <template id="lpms_referral_page" name="My Referrals">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <a href="/my/lpms/dashboard" class="text-decoration-none text-muted mb-2 d-inline-block">
+                            <i class="fa fa-arrow-left me-1"></i> Back to Dashboard
+                        </a>
+                        <h2 class="fw-bold text-primary">Refer &amp; Earn</h2>
+                        <p class="text-muted">Refer your friends for admission and earn rewards upon their approval.</p>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fa fa-user-plus me-2"></i> New Referral</h5>
+                            </div>
+                            <div class="card-body">
+                                <form action="/lpms/submit_referral" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">
+                                            Candidate Name <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" name="name"
+                                               required="required" placeholder="Full Name"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">
+                                            Phone Number <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="tel" class="form-control" name="phone_number"
+                                               required="required" placeholder="10 Digit Number"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Email ID</label>
+                                        <input type="email" class="form-control" name="email" placeholder="Optional"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Note / Course Interest</label>
+                                        <textarea class="form-control" name="note" rows="2"></textarea>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">Submit Referral</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="mb-4 d-flex gap-3">
+                            <div class="card shadow-sm border-0 flex-grow-1 bg-success text-white">
+                                <div class="card-body">
+                                    <h3 class="fw-bold mb-0">₹ <span t-esc="sum(referrals.mapped('referral_earning'))"/></h3>
+                                    <small>Total Earnings</small>
+                                </div>
+                            </div>
+                            <div class="card shadow-sm border-0 flex-grow-1">
+                                <div class="card-body">
+                                    <h3 class="fw-bold mb-0 text-primary"><t t-esc="len(referrals)"/></h3>
+                                    <small class="text-muted">Total Referrals</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0">My Referrals</h5>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Name</th>
+                                            <th>Status</th>
+                                            <th class="text-end">Earning</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="referrals" t-as="ref">
+                                            <tr>
+                                                <td class="text-muted small">
+                                                    <span t-field="ref.create_date" t-options='{"widget": "date"}'/>
+                                                </td>
+                                                <td class="fw-medium"><t t-esc="ref.name"/></td>
+                                                <td>
+                                                    <span t-attf-class="badge #{'bg-warning' if ref.status == 'submitted' else 'bg-success' if ref.status == 'approved' else 'bg-danger'} rounded-pill">
+                                                        <t t-esc="ref.status.capitalize()"/>
+                                                    </span>
+                                                </td>
+                                                <td class="text-end fw-bold text-success">
+                                                    <t t-if="ref.referral_earning > 0">
+                                                        ₹ <t t-esc="ref.referral_earning"/>
+                                                    </t>
+                                                    <t t-else="">-</t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="not referrals">
+                                            <td colspan="4" class="text-center py-4 text-muted">
+                                                No referrals yet. Start earning today!
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         LEARNING MATERIAL LIST
+    =========================================== -->
+    <template id="lpms_learning_material_list" name="Learning Materials">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <a href="/my/lpms/dashboard" class="text-decoration-none text-muted mb-2 d-inline-block">
+                            <i class="fa fa-arrow-left me-1"></i> Back to Dashboard
+                        </a>
+                        <h2 class="fw-bold text-success">Learning Materials</h2>
+                        <p class="text-muted">Access curated study materials and resources.</p>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <t t-foreach="materials" t-as="material">
+                        <div class="col-md-6 col-lg-4">
+                            <a t-attf-href="/lpms/student/learning_material/#{material.id}"
+                               class="text-decoration-none text-dark">
+                                <div class="card h-100 shadow-sm border-0">
+                                    <t t-if="material.image">
+                                        <img t-att-src="image_data_uri(material.image)" class="card-img-top"
+                                             style="height:160px;object-fit:cover;" alt="Cover"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="bg-light d-flex align-items-center justify-content-center"
+                                             style="height:160px;">
+                                            <i class="fa fa-book fa-3x text-muted"></i>
+                                        </div>
+                                    </t>
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold mb-2"><t t-esc="material.name"/></h5>
+                                    </div>
+                                    <div class="card-footer bg-white border-top-0 pt-0">
+                                        <span class="text-primary text-decoration-none small fw-bold">
+                                            Read Note <i class="fa fa-arrow-right ms-1"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                    <t t-if="not materials">
+                        <div class="col-12 text-center py-5">
+                            <div class="text-muted">
+                                <i class="fa fa-folder-open-o fa-3x mb-3"></i>
+                                <h5>No materials uploaded yet.</h5>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ==========================================
+         LEARNING MATERIAL DETAIL
+    =========================================== -->
+    <template id="lpms_learning_material_detail" name="Learning Material Detail">
+        <t t-call="website.layout">
+            <div class="container py-5 no-copy-wrapper">
+                <style>
+                    .no-copy-wrapper {
+                        -webkit-user-select: none;
+                        -moz-user-select: none;
+                        -ms-user-select: none;
+                        user-select: none;
+                    }
+                    @media print { body { display: none; } }
+                </style>
+                <script type="text/javascript">
+                    document.addEventListener('contextmenu', event => event.preventDefault());
+                    document.onkeydown = function(e) {
+                        if (e.ctrlKey &amp;&amp; (e.keyCode === 67 || e.keyCode === 86 ||
+                            e.keyCode === 85 || e.keyCode === 117)) {
+                            return false;
+                        }
+                        return true;
+                    };
+                </script>
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <nav aria-label="breadcrumb" class="mb-4">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="/my/lpms/dashboard">Dashboard</a>
+                                </li>
+                                <li class="breadcrumb-item">
+                                    <a href="/lpms/student/learning_materials">Learning Materials</a>
+                                </li>
+                                <li class="breadcrumb-item active"><t t-esc="material.name"/></li>
+                            </ol>
+                        </nav>
+                        <div class="card shadow-sm border-0">
+                            <t t-if="material.image">
+                                <img t-att-src="image_data_uri(material.image)" class="card-img-top"
+                                     style="max-height:300px;object-fit:cover;" alt="Cover"/>
+                            </t>
+                            <div class="card-body p-4 p-md-5">
+                                <h1 class="fw-bold mb-3"><t t-esc="material.name"/></h1>
+                                <div class="lpms-content-body">
+                                    <t t-raw="material.content"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    <!-- ==========================================
+         RESTRICTED ACCESS
+    =========================================== -->
+    <template id="lpms_restricted_access" name="Restricted Access">
+        <t t-call="website.layout">
+            <div style="background:#f8fafc;min-height:100vh;display:flex;align-items:center;padding:60px 0;">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-md-6 col-lg-5">
+                            <div style="background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,0.08);padding:52px 44px;text-align:center;">
+                                <div style="width:80px;height:80px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+                                    <i class="fa fa-lock" style="color:#dc2626;font-size:2rem;"></i>
+                                </div>
+                                <h2 style="font-weight:800;color:#111827;font-size:1.5rem;margin-bottom:12px;">Restricted Access</h2>
+                                <p style="color:#6b7280;line-height:1.7;margin-bottom:28px;">
+                                    You are not authorized to access this area.<br/>
+                                    This section is exclusively for Registered Employers.
+                                </p>
+                                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                                    <a href="/" style="background:#f1f5f9;color:#475569;border-radius:10px;padding:11px 22px;font-weight:600;text-decoration:none;font-size:0.88rem;">
+                                        <i class="fa fa-home me-1"></i> Go Home
+                                    </a>
+                                    <a href="/my/lpms/dashboard" style="background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:10px;padding:11px 22px;font-weight:600;text-decoration:none;font-size:0.88rem;">
+                                        Student Dashboard
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

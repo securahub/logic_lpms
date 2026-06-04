@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_lpms_employer_form" model="ir.ui.view">
+        <field name="name">lpms.employer.form</field>
+        <field name="model">lpms.employer</field>
+        <field name="arch" type="xml">
+            <form string="Employer Application">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="company_name" placeholder="Company Name" readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state != 'draft'"/>
+                            <field name="company_email" readonly="state != 'draft'"/>
+                            <field name="phone_number" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="place" readonly="state != 'draft'"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_lpms_employer_tree" model="ir.ui.view">
+        <field name="name">lpms.employer.tree</field>
+        <field name="model">lpms.employer</field>
+        <field name="arch" type="xml">
+            <tree string="Employers" decoration-success="state == 'approved'" decoration-info="state == 'draft'" decoration-danger="state == 'rejected'">
+                <field name="company_name"/>
+                <field name="name"/>
+                <field name="company_email"/>
+                <field name="phone_number"/>
+                <field name="place"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+    
+    <!-- Search View -->
+    <record id="view_lpms_employer_search" model="ir.ui.view">
+        <field name="name">lpms.employer.search</field>
+        <field name="model">lpms.employer</field>
+        <field name="arch" type="xml">
+            <search string="Search Employers">
+                <field name="company_name"/>
+                <field name="name"/>
+                <field name="company_email"/>
+                <filter string="Applications" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="rejected" domain="[('state', '=', 'rejected')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_lpms_employer_applications" model="ir.actions.act_window">
+        <field name="name">Employer Applications</field>
+        <field name="res_model">lpms.employer</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'draft')]</field>
+        <field name="context">{'default_state': 'draft'}</field>
+    </record>
+
+    <record id="action_lpms_employer_approved" model="ir.actions.act_window">
+        <field name="name">Employers</field>
+        <field name="res_model">lpms.employer</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_lpms_employer_root" name="Employer" parent="menu_lpms_root" sequence="30"/>
+    <menuitem id="menu_lpms_employer_applications" name="Applications" parent="menu_lpms_employer_root" action="action_lpms_employer_applications" sequence="10"/>
+    <menuitem id="menu_lpms_employers" name="Employers" parent="menu_lpms_employer_root" action="action_lpms_employer_approved" sequence="20"/>
+
+</odoo>

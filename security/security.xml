@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.module.category" id="module_category_lpms">
+        <field name="name">LPMS</field>
+        <field name="description">Logic Placement Management System</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="group_lpms_admin" model="res.groups">
+        <field name="name">Placement Officer</field>
+        <field name="category_id" ref="module_category_lpms"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_lpms_employer" model="res.groups">
+        <field name="name">Employer</field>
+        <field name="category_id" ref="module_category_lpms"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <record id="group_lpms_student" model="res.groups">
+        <field name="name">Student</field>
+        <field name="category_id" ref="module_category_lpms"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <record id="group_lpms_teacher" model="res.groups">
+        <field name="name">Teacher</field>
+        <field name="category_id" ref="module_category_lpms"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

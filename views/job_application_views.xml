@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_lpms_job_application_tree" model="ir.ui.view">
+        <field name="name">lpms.job.application.tree</field>
+        <field name="model">lpms.job.application</field>
+        <field name="arch" type="xml">
+            <tree string="Job Applications" decoration-info="status == 'applied'" decoration-success="status == 'placed'" decoration-warning="status == 'shortlisted'" decoration-danger="status == 'rejected'">
+                <field name="student_id"/>
+                <field name="job_id"/>
+                <field name="date_applied"/>
+                <field name="status" widget="badge"/>
+                <field name="offer_letter_name" invisible="1"/>
+                <field name="offer_letter" widget="binary" filename="offer_letter_name" string="Offer Letter" invisible="not offer_letter"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_lpms_job_application_form" model="ir.ui.view">
+        <field name="name">lpms.job.application.form</field>
+        <field name="model">lpms.job.application</field>
+        <field name="arch" type="xml">
+            <form string="Job Application">
+                <header>
+                    <button name="action_shortlist" string="Shortlist" type="object" class="oe_highlight" invisible="status != 'applied'"/>
+                    <button name="action_place" string="Mark Placed" type="object" class="oe_highlight" invisible="status != 'shortlisted'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="status in ('placed', 'rejected')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="applied,shortlisted,placed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="student_id" readonly="1"/>
+                        </h1>
+                        <h2>
+                            <field name="job_id" readonly="1"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_applied" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="offer_letter" filename="offer_letter_name"/>
+                            <field name="offer_letter_name" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_lpms_job_application_search" model="ir.ui.view">
+        <field name="name">lpms.job.application.search</field>
+        <field name="model">lpms.job.application</field>
+        <field name="arch" type="xml">
+            <search string="Search Applications">
+                <field name="student_id"/>
+                <field name="job_id"/>
+                <filter string="Shortlisted" name="shortlisted" domain="[('status', '=', 'shortlisted')]"/>
+                <filter string="Placed" name="placed" domain="[('status', '=', 'placed')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Job" name="group_job" context="{'group_by': 'job_id'}"/>
+                    <filter string="Student" name="group_student" context="{'group_by': 'student_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_lpms_job_application" model="ir.actions.act_window">
+        <field name="name">Job Applications</field>
+        <field name="res_model">lpms.job.application</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_lpms_job_application_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No applications yet.
+            </p>
+        </field>
+    </record>
+</odoo>

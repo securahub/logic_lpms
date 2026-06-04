@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lpms_assign_test_link_wizard_form" model="ir.ui.view">
+        <field name="name">lpms.assign.test.link.wizard.form</field>
+        <field name="model">lpms.assign.test.link.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Assign Test Link">
+                <group>
+                    <field name="test_link" placeholder="https://example.com/test"/>
+                </group>
+                <footer>
+                    <button string="Assign" name="action_assign_link" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lpms_assign_test_link" model="ir.actions.act_window">
+        <field name="name">Set Placement Test Link</field>
+        <field name="res_model">lpms.assign.test.link.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_lpms_assign_test_link_wizard_form"/>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_lpms_access_application"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

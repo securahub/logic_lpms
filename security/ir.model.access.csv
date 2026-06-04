@@ -1,0 +1,28 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_lpms_access_application,lpms.access.application,model_lpms_access_application,logic_lpms.group_lpms_admin,1,1,1,1
+access_lpms_student_skill,lpms.student.skill,model_lpms_student_skill,logic_lpms.group_lpms_admin,1,1,1,1
+access_lpms_access_application_student,lpms.access.application student,model_lpms_access_application,logic_lpms.group_lpms_student,1,1,1,1
+access_lpms_student_skill_student,lpms.student.skill student,model_lpms_student_skill,logic_lpms.group_lpms_student,1,1,1,1
+access_lpms_job_opening,lpms.job.opening,model_lpms_job_opening,base.group_user,1,1,1,1
+access_lpms_job_opening_student,lpms.job.opening student,model_lpms_job_opening,logic_lpms.group_lpms_student,1,0,0,0
+access_lpms_assign_test_link_wizard,lpms.assign.test.link.wizard,model_lpms_assign_test_link_wizard,logic_lpms.group_lpms_admin,1,1,1,1
+access_lpms_job_application,lpms.job.application,model_lpms_job_application,base.group_user,1,1,1,1
+access_lpms_referral,lpms.referral,model_lpms_referral,base.group_user,1,1,1,1
+access_lpms_job_application_student,lpms.job.application student,model_lpms_job_application,logic_lpms.group_lpms_student,1,1,1,0
+access_lpms_notification,lpms.notification,model_lpms_notification,logic_lpms.group_lpms_admin,1,1,1,1
+access_lpms_notification_student,lpms.notification student,model_lpms_notification,logic_lpms.group_lpms_student,1,0,0,0
+access_lpms_employer,lpms.employer,model_lpms_employer,base.group_user,1,1,1,1
+access_lpms_link,lpms.link,model_lpms_link,base.group_user,1,1,1,1
+access_lpms_employer_employer,lpms.employer employer,model_lpms_employer,logic_lpms.group_lpms_employer,1,1,0,0
+access_lpms_learning_video,lpms.learning.video,model_lpms_learning_video,logic_lpms.group_lpms_admin,1,1,1,1
+access_lpms_learning_video_student,lpms.learning.video student,model_lpms_learning_video,logic_lpms.group_lpms_student,1,0,0,0
+access_logic_lpms_course,logic.lpms.course,model_logic_lpms_course,logic_lpms.group_lpms_admin,1,1,1,1
+access_logic_lpms_course_portal,logic.lpms.course portal,model_logic_lpms_course,base.group_portal,1,0,0,0
+access_logic_lpms_result,logic.lpms.result,model_logic_lpms_result,logic_lpms.group_lpms_admin,1,1,1,1
+access_logic_lpms_result_portal,logic.lpms.result portal,model_logic_lpms_result,base.group_portal,1,0,0,0
+access_lpms_access_application_teacher,lpms.access.application teacher,model_lpms_access_application,logic_lpms.group_lpms_teacher,1,1,0,0
+access_logic_lpms_course_teacher,logic.lpms.course teacher,model_logic_lpms_course,logic_lpms.group_lpms_teacher,1,0,0,0
+access_logic_lpms_result_teacher,logic.lpms.result teacher,model_logic_lpms_result,logic_lpms.group_lpms_teacher,1,0,0,0
+access_lpms_student_skill_teacher,lpms.student.skill teacher,model_lpms_student_skill,logic_lpms.group_lpms_teacher,1,1,1,1
+access_logic_learning_material_admin,logic.learning.material,model_logic_learning_material,logic_lpms.group_lpms_admin,1,1,1,1
+access_logic_learning_material_student,logic.learning.material student,model_logic_learning_material,logic_lpms.group_lpms_student,1,0,0,0

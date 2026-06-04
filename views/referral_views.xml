@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lpms_referral_tree" model="ir.ui.view">
+        <field name="name">lpms.referral.tree</field>
+        <field name="model">lpms.referral</field>
+        <field name="arch" type="xml">
+            <tree string="Referrals">
+                <field name="create_date"/>
+                <field name="name"/>
+                <field name="phone_number"/>
+                <field name="referrer_id"/>
+                <field name="lead_id"/>
+                <field name="lead_admission_status" widget="boolean_toggle"/>
+                <field name="status" widget="badge" decoration-warning="status == 'submitted'" decoration-success="status == 'approved'" decoration-danger="status == 'rejected'"/>
+                <field name="referral_earning"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_lpms_referral_form" model="ir.ui.view">
+        <field name="name">lpms.referral.form</field>
+        <field name="model">lpms.referral</field>
+        <field name="arch" type="xml">
+            <form string="Referral">
+                <header>
+                    <button name="action_approve" string="Approve &amp; Create Lead" type="object" class="oe_highlight" invisible="status != 'submitted'"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" invisible="status != 'submitted'"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Candidate Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="phone_number"/>
+                            <field name="email"/>
+                            <field name="note"/>
+                        </group>
+                        <group>
+                            <field name="referrer_id"/>
+                            <field name="lead_id" readonly="1" invisible="not lead_id"/>
+                            <field name="lead_admission_status" invisible="not lead_id"/>
+                            <field name="referral_earning"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lpms_referral" model="ir.actions.act_window">
+        <field name="name">Referrals</field>
+        <field name="res_model">lpms.referral</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_lpms_referral"
+              name="Referrals"
+              parent="menu_lpms_root"
+              action="action_lpms_referral"
+              sequence="50"
+              groups="logic_lpms.group_lpms_admin"/>
+</odoo>

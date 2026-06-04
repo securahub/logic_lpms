@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Course Views -->
+    <record id="view_logic_lpms_course_tree" model="ir.ui.view">
+        <field name="name">logic.lpms.course.tree</field>
+        <field name="model">logic.lpms.course</field>
+        <field name="arch" type="xml">
+            <tree string="Courses" editable="bottom">
+                <field name="name"/>
+                <field name="teacher_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_logic_lpms_course" model="ir.actions.act_window">
+        <field name="name">Courses</field>
+        <field name="res_model">logic.lpms.course</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- Result Views -->
+    <record id="view_logic_lpms_result_tree" model="ir.ui.view">
+        <field name="name">logic.lpms.result.tree</field>
+        <field name="model">logic.lpms.result</field>
+        <field name="arch" type="xml">
+            <tree string="Results" editable="bottom">
+                <field name="name"/>
+                <field name="course_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_logic_lpms_result" model="ir.actions.act_window">
+        <field name="name">Results</field>
+        <field name="res_model">logic.lpms.result</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_lpms_configuration" name="Configuration" parent="menu_lpms_root" sequence="100"/>
+    <menuitem id="menu_lpms_course" name="Courses" parent="menu_lpms_configuration" action="action_logic_lpms_course" sequence="10"/>
+    <menuitem id="menu_lpms_result" name="Results" parent="menu_lpms_configuration" action="action_logic_lpms_result" sequence="20"/>
+
+</odoo>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_lpms_notification_form" model="ir.ui.view">
+        <field name="name">lpms.notification.form</field>
+        <field name="model">lpms.notification</field>
+        <field name="arch" type="xml">
+            <form string="Notification">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="title" class="oe_edit_only"/>
+                        <h1>
+                            <field name="title" placeholder="e.g. Resume Submission Deadline"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="priority" widget="radio"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="message" placeholder="Enter detailed message here..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_lpms_notification_tree" model="ir.ui.view">
+        <field name="name">lpms.notification.tree</field>
+        <field name="model">lpms.notification</field>
+        <field name="arch" type="xml">
+            <tree string="Notifications" decoration-danger="priority == 'high'">
+                <field name="date"/>
+                <field name="title"/>
+                <field name="priority" widget="badge" decoration-info="priority == 'normal'" decoration-danger="priority == 'high'"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_lpms_notification_search" model="ir.ui.view">
+        <field name="name">lpms.notification.search</field>
+        <field name="model">lpms.notification</field>
+        <field name="arch" type="xml">
+            <search string="Search Notifications">
+                <field name="title"/>
+                <field name="message"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="High Priority" name="high_priority" domain="[('priority', '=', 'high')]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_lpms_notification" model="ir.actions.act_window">
+        <field name="name">Dashboard Notifications</field>
+        <field name="res_model">lpms.notification</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_lpms_notification_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new notification.
+            </p>
+            <p>
+                Notifications created here will be visible to all students on their LPMS dashboard.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_lpms_notification" name="Notifications" parent="menu_lpms_root" action="action_lpms_notification" sequence="40"/>
+
+</odoo>

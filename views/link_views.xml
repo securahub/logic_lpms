@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="view_lpms_link_tree" model="ir.ui.view">
+        <field name="name">lpms.link.tree</field>
+        <field name="model">lpms.link</field>
+        <field name="arch" type="xml">
+            <tree string="Useful Links" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="url" widget="url"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Menu Item -->
+    <record id="action_lpms_link" model="ir.actions.act_window">
+        <field name="name">Useful Links</field>
+        <field name="res_model">lpms.link</field>
+        <field name="view_mode">tree</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new useful link
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_lpms_configuration"
+              name="Configuration"
+              parent="menu_lpms_root"
+              sequence="100"/>
+
+    <menuitem id="menu_lpms_link"
+              name="Portal Links"
+              parent="menu_lpms_configuration"
+              action="action_lpms_link"
+              sequence="10"/>
+
+</odoo>

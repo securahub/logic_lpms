@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="email_template_lpms_access_approval" model="mail.template">
+            <field name="name">LPMS: Access Approval</field>
+            <field name="model_id" ref="model_lpms_access_application"/>
+            <field name="subject">Your LPMS Portal Access Generated</field>
+            <field name="email_from">{{ (object.create_uid.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Dear <t t-out="object.name"/>,
+                        <br/><br/>
+                        Your LPMS portal access has been successfully created.
+                        <br/><br/>
+                        <strong>Login URL:</strong> <a t-attf-href="{{ object.get_base_url() }}/my/lpms/dashboard" style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">Login Here</a>
+                        <br/>
+                        <strong>Username:</strong> <t t-out="object.email"/>
+                        <br/>
+                        <strong>Password:</strong> Lgpl@2026
+                        <br/><br/>
+                        Please change your password after first login.
+                        <br/><br/>
+                        Regards,
+                        <br/>
+                        Logic School of Management
+                    </p>
+                </div>
+            </field>
+<!--            <field name="lang">{{ object.user_id.partner_id.lang }}</field>-->
+            <field name="lang">en_US</field>
+
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="email_template_lpms_employer_approval" model="mail.template">
+            <field name="name">LPMS: Employer Approved</field>
+            <field name="model_id" ref="model_lpms_employer"/>
+            <field name="subject">Employer Registration Approved - Login Details</field>
+            <field name="email_from">{{ (object.create_uid.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.company_email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Dear <t t-out="object.name"/>,
+                        <br/><br/>
+                        Your employer registration for LPMS has been approved. You can now access your dashboard to post jobs.
+                        <br/><br/>
+                        <strong>Dashboard Link:</strong> <a t-attf-href="{{ object.get_base_url() }}/lpms/employer/dashboard" style="background-color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size:13px;">Go to Dashboard</a>
+                        <br/><br/>
+                        <strong>Username:</strong> <t t-out="object.company_email"/>
+                        <br/>
+                        <strong>Password:</strong> Lm#ty678
+                        <br/><br/>
+                        Please change your password after first login.
+                        <br/><br/>
+                        Regards,
+                        <br/>
+                        Logic School of Management
+                    </p>
+                </div>
+            </field>
+            <field name="lang">en_US</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+    </data>
+</odoo>

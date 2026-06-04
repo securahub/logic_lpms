@@ -1,0 +1,174 @@
+/* LPMS Premium Dashboard Theme */
+:root {
+    --lpms-em-50: #ecfdf5;
+    --lpms-em-100: #d1fae5;
+    --lpms-em-500: #10b981;
+    --lpms-em-600: #059669;
+    --lpms-em-700: #047857;
+    --lpms-gray-50: #f9fafb;
+    --lpms-gray-100: #f3f4f6;
+    --lpms-gray-800: #1f2937;
+    --lpms-gray-500: #6b7280;
+}
+
+.lpms-dashboard {
+    background-color: var(--lpms-gray-50);
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Header */
+.lpms-navbar {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--lpms-em-100);
+    padding: 1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.lpms-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--lpms-em-700);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Cards */
+.lpms-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--lpms-gray-100);
+    padding: 1.5rem;
+    height: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+}
+
+.lpms-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.1);
+    border-color: var(--lpms-em-100);
+}
+
+.lpms-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.lpms-card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--lpms-gray-800);
+}
+
+.lpms-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--lpms-em-50);
+    color: var(--lpms-em-600);
+}
+
+.lpms-stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--lpms-gray-800);
+}
+
+.lpms-stat-label {
+    font-size: 0.875rem;
+    color: var(--lpms-gray-500);
+}
+
+/* Progress Bar */
+.lpms-progress-track {
+    background: var(--lpms-gray-100);
+    border-radius: 999px;
+    height: 8px;
+    width: 100%;
+    margin-top: 1rem;
+    overflow: hidden;
+}
+
+.lpms-progress-fill {
+    background: linear-gradient(90deg, var(--lpms-em-500), var(--lpms-em-600));
+    height: 100%;
+    border-radius: 999px;
+    transition: width 1s ease-in-out;
+}
+
+/* Status Badges */
+.lpms-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.lpms-badge-success {
+    background: var(--lpms-em-100);
+    color: var(--lpms-em-700);
+}
+
+.lpms-badge-warning {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.lpms-badge-danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* Buttons */
+.btn-lpms-primary {
+    background: var(--lpms-em-600);
+    color: white;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    border: none;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.btn-lpms-primary:hover {
+    background: var(--lpms-em-700);
+}
+
+.btn-lpms-outline {
+    background: transparent;
+    border: 1px solid var(--lpms-gray-100);
+    color: var(--lpms-gray-500);
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}

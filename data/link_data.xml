@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="link_employer_register" model="lpms.link">
+            <field name="name">Employer Registration (Public)</field>
+            <field name="url">/lpms/employer/register</field>
+            <field name="description">Share this link with employers for registration.</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="link_employer_dashboard" model="lpms.link">
+            <field name="name">Employer Dashboard</field>
+            <field name="url">/lpms/employer/dashboard</field>
+            <field name="description">Direct link to the employer dashboard (Login required).</field>
+            <field name="sequence">2</field>
+        </record>
+
+        <record id="link_student_apply" model="lpms.link">
+            <field name="name">Student Registration (Public)</field>
+            <field name="url">/lpms/apply</field>
+            <field name="description">Share this link with students for placement registration.</field>
+            <field name="sequence">3</field>
+        </record>
+        
+        <record id="link_student_dashboard" model="lpms.link">
+            <field name="name">Student Dashboard</field>
+            <field name="url">/my/lpms/dashboard</field>
+            <field name="description">Direct link to the student dashboard (Login required).</field>
+            <field name="sequence">4</field>
+        </record>
+
+        <record id="link_job_list" model="lpms.link">
+             <field name="name">Job Opening List</field>
+             <field name="url">/lpms/jobs</field>
+             <field name="description">List of active job openings for students.</field>
+             <field name="sequence">5</field>
+        </record>
+    </data>
+</odoo>
